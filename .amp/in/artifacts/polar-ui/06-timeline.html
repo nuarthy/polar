@@ -21,6 +21,7 @@
         --btn-bg: #f6edfa;
         --white: #ffffff;
         --sans: 'Diphylleia', serif;
+        --u: calc(1rem / 16);
       }
       * {
         box-sizing: border-box;
@@ -28,11 +29,13 @@
       html {
         background: var(--bg);
         color: var(--ink);
+        font-size: 140%;
       }
       body {
         margin: 0;
         background: var(--bg);
         font-family: var(--sans);
+        font-size: 100%;
         -webkit-font-smoothing: antialiased;
       }
       button {
@@ -49,74 +52,87 @@
       .app {
         position: relative;
         z-index: 1;
-        max-width: 1200px;
+        max-width: calc(1200 * var(--u));
         margin: 0 auto;
-        padding: 16px 32px 32px;
+        padding: calc(16 * var(--u)) calc(32 * var(--u)) calc(32 * var(--u));
       }
       .year-watermark {
         position: fixed;
-        right: -0.12em;
-        bottom: -0.24em;
+        right: calc(-3em / 25);
+        bottom: calc(-6em / 25);
         z-index: 0;
         font-family: var(--sans);
         font-size: clamp(12rem, 38vw, 38rem);
         font-weight: 400;
-        line-height: 0.72;
-        letter-spacing: -0.05em;
+        line-height: 72%;
+        letter-spacing: calc(-1em / 20);
         color: var(--ink);
-        opacity: 0.03;
+        opacity: 3%;
         white-space: nowrap;
         pointer-events: none;
         user-select: none;
       }
       .topbar {
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 24px;
-        margin-bottom: 14px;
-        padding-bottom: 14px;
-        border-bottom: 1px solid var(--line);
+        gap: calc(24 * var(--u));
+        margin-bottom: calc(14 * var(--u));
+        padding-bottom: calc(14 * var(--u));
+      }
+      .topbar::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: var(--u);
+        background: var(--line);
+        transform-origin: left;
+      }
+      .topbar.is-intro::after {
+        animation: line-draw-x 800ms ease-out 140ms backwards;
       }
       .brand {
         font-family: var(--sans);
-        font-size: 1.5rem;
+        font-size: 150%;
         font-weight: 400;
-        line-height: 1;
-        letter-spacing: -0.02em;
+        line-height: 100%;
+        letter-spacing: calc(-1em / 50);
         text-decoration: none;
       }
       .header-notes {
         display: flex;
         flex-direction: column;
         align-items: flex-end;
-        gap: 3px;
+        gap: calc(3 * var(--u));
       }
       .tagline {
         max-width: 52ch;
         margin: 0;
         font-family: var(--sans);
-        font-size: 0.68rem;
+        font-size: 68%;
         font-weight: 400;
-        line-height: 1.35;
-        letter-spacing: 0.01em;
+        line-height: 135%;
+        letter-spacing: calc(1em / 100);
         text-align: right;
         color: var(--muted);
       }
       .signature {
         max-width: 100%;
         font-family: var(--sans);
-        font-size: 0.64rem;
+        font-size: 64%;
         font-weight: 400;
-        line-height: 1.2;
-        letter-spacing: 0.08em;
+        line-height: 120%;
+        letter-spacing: calc(2em / 25);
         color: var(--muted);
         white-space: nowrap;
       }
       .content {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
-        column-gap: 20px;
+        column-gap: calc(20 * var(--u));
         align-items: start;
       }
       .year-tabs {
@@ -126,7 +142,7 @@
         display: flex;
         flex-direction: column;
         align-items: flex-end;
-        gap: 2px;
+        gap: calc(2 * var(--u));
         width: max-content;
       }
       .year-tab {
@@ -136,10 +152,10 @@
         background: transparent;
         color: var(--muted);
         font-family: var(--sans);
-        font-size: 0.64rem;
+        font-size: 64%;
         font-weight: 400;
-        line-height: 1.1;
-        letter-spacing: 0.08em;
+        line-height: 110%;
+        letter-spacing: calc(2em / 25);
         text-transform: uppercase;
         text-align: right;
         cursor: pointer;
@@ -152,22 +168,22 @@
         color: var(--muted);
       }
       .year-tab:focus-visible {
-        outline: 2px solid var(--ink);
-        outline-offset: 2px;
+        outline: calc(2 * var(--u)) solid var(--ink);
+        outline-offset: calc(2 * var(--u));
       }
       .btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 4px 8px;
-        border: 1px solid var(--ink);
+        padding: calc(4 * var(--u)) calc(8 * var(--u));
+        border: var(--u) solid var(--ink);
         border-radius: 0;
         background: var(--btn-bg);
         color: var(--ink);
         font-family: var(--sans);
-        font-size: 0.875rem;
+        font-size: calc(7rem / 8);
         font-weight: 400;
-        line-height: 1.25;
+        line-height: 125%;
         cursor: pointer;
         transition:
           background-color 120ms ease,
@@ -182,14 +198,14 @@
         color: var(--btn-bg);
       }
       .btn:focus-visible {
-        outline: 2px solid var(--ink);
-        outline-offset: 2px;
+        outline: calc(2 * var(--u)) solid var(--ink);
+        outline-offset: calc(2 * var(--u));
       }
       .timeline {
-        --photo-h: 108px;
-        --frame-x: 12px;
-        --rail-label: 58px;
-        --rail-dot: 24px;
+        --photo-h: clamp(calc(80 * var(--u)), 9vw, calc(109 * var(--u)));
+        --frame-x: calc(12 * var(--u));
+        --rail-label: calc(58 * var(--u));
+        --rail-dot: calc(24 * var(--u));
         grid-column: 1;
         grid-row: 1;
         position: relative;
@@ -199,7 +215,7 @@
         display: grid;
         grid-template-columns: var(--rail-label) var(--rail-dot) minmax(0, 1fr);
         align-items: start;
-        padding-bottom: 26px;
+        padding-bottom: calc(26 * var(--u));
       }
       .month-row:last-child {
         padding-bottom: 0;
@@ -208,19 +224,23 @@
         content: '';
         position: absolute;
         left: calc(var(--rail-label) + var(--rail-dot) / 2);
-        top: 8px;
-        bottom: -8px;
-        width: 1px;
+        top: calc(8 * var(--u));
+        bottom: calc(-8 * var(--u));
+        width: var(--u);
         background: var(--line);
+        transform-origin: top;
+      }
+      .month-row.is-drawing:not(:last-child)::before {
+        animation: line-draw-y 900ms ease-out 160ms backwards;
       }
       .month-label {
-        padding: 3px 10px 0 0;
+        padding: calc(3 * var(--u)) calc(10 * var(--u)) 0 0;
         text-align: right;
         font-family: var(--sans);
-        font-size: 0.64rem;
+        font-size: 64%;
         font-weight: 400;
-        line-height: 1.1;
-        letter-spacing: 0.08em;
+        line-height: 110%;
+        letter-spacing: calc(2em / 25);
         text-transform: uppercase;
         color: var(--muted);
         white-space: nowrap;
@@ -230,47 +250,44 @@
         z-index: 1;
         display: flex;
         justify-content: center;
-        padding-top: 4px;
+        padding-top: calc(4 * var(--u));
       }
       .dot {
         display: block;
-        width: 8px;
-        height: 8px;
+        width: calc(8 * var(--u));
+        height: calc(8 * var(--u));
         border-radius: 50%;
         background: var(--ink);
-        box-shadow: 0 0 0 4px var(--bg);
+        box-shadow: 0 0 0 calc(4 * var(--u)) var(--bg);
       }
       .month-photos {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
         min-width: 0;
-        padding-left: 10px;
+        padding-left: calc(10 * var(--u));
       }
       .polaroid-row {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px 10px;
+        gap: calc(12 * var(--u)) calc(10 * var(--u));
         align-items: flex-start;
         min-width: 0;
       }
-      .polaroid-row--partial::after {
+      .polaroid-row::after {
         content: '';
         flex: 9999 1 0;
       }
       .polaroid {
-        flex: var(--ratio) 1 calc(var(--photo-h) * var(--ratio) + var(--frame-x));
+        flex: calc(var(--ratio) * 2) 1 calc(var(--photo-h) * var(--ratio) + var(--frame-x));
         min-width: 0;
         max-width: 100%;
         display: flex;
         flex-direction: column;
-        padding: 6px 6px 22px;
+        padding: calc(6 * var(--u)) calc(6 * var(--u)) calc(22 * var(--u));
         border: 0;
-        border-radius: 1px;
+        border-radius: var(--u);
         background: var(--white);
         box-shadow:
-          0 1px 2px rgba(30, 30, 68, 0.12),
-          0 8px 16px -11px rgba(30, 30, 68, 0.32);
+          0 var(--u) calc(2 * var(--u)) rgb(30 30 68 / 12%),
+          0 calc(8 * var(--u)) calc(16 * var(--u)) calc(-11 * var(--u)) rgb(30 30 68 / 32%);
         cursor: zoom-in;
         transition:
           transform 180ms ease,
@@ -288,15 +305,15 @@
         height: auto;
       }
       .polaroid:focus-visible {
-        outline: 2px solid var(--ink);
-        outline-offset: 3px;
+        outline: calc(2 * var(--u)) solid var(--ink);
+        outline-offset: calc(3 * var(--u));
       }
       @media (hover: hover) {
         .polaroid:hover {
-          transform: translateY(-3px);
+          transform: translateY(calc(-3 * var(--u)));
           box-shadow:
-            0 2px 3px rgba(30, 30, 68, 0.12),
-            0 14px 22px -12px rgba(30, 30, 68, 0.36);
+            0 calc(2 * var(--u)) calc(3 * var(--u)) rgb(30 30 68 / 12%),
+            0 calc(14 * var(--u)) calc(22 * var(--u)) calc(-12 * var(--u)) rgb(30 30 68 / 36%);
         }
       }
       dialog.lightbox {
@@ -310,8 +327,8 @@
         overflow: visible;
       }
       dialog.lightbox::backdrop {
-        background: rgba(30, 30, 68, 0.82);
-        backdrop-filter: blur(7px);
+        background: rgb(30 30 68 / 82%);
+        backdrop-filter: blur(calc(7 * var(--u)));
       }
       html:has(dialog[open]) {
         overflow: hidden;
@@ -320,77 +337,91 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 12px;
+        gap: calc(12 * var(--u));
       }
       .lb-actions {
         align-self: flex-end;
         display: flex;
-        gap: 6px;
+        gap: calc(6 * var(--u));
       }
       .lb-frame {
-        max-width: calc(100vw - 32px);
-        padding: 12px 12px 38px;
+        max-width: calc(100vw - 32 * var(--u));
+        padding: calc(12 * var(--u)) calc(12 * var(--u)) calc(38 * var(--u));
         background: var(--white);
-        box-shadow: 0 24px 60px rgba(17, 17, 44, 0.42);
+        box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) rgb(17 17 44 / 42%);
       }
       .lb-frame img {
         display: block;
         width: auto;
         height: auto;
-        max-width: min(78vw, 760px);
+        max-width: min(78vw, calc(760 * var(--u)));
         max-height: 68vh;
         object-fit: contain;
       }
-      @media (max-width: 640px) {
+      @media (max-width: 56rem) {
         .app {
-          padding: 12px 18px 22px;
+          padding: calc(12 * var(--u)) calc(18 * var(--u)) calc(22 * var(--u));
         }
         .topbar {
-          gap: 14px;
-          margin-bottom: 12px;
-          padding-bottom: 12px;
+          gap: calc(14 * var(--u));
+          margin-bottom: calc(12 * var(--u));
+          padding-bottom: calc(12 * var(--u));
         }
         .header-notes {
-          gap: 2px;
+          gap: calc(2 * var(--u));
         }
         .tagline {
-          font-size: 0.62rem;
+          font-size: 62%;
         }
         .signature {
-          font-size: 0.58rem;
+          font-size: 58%;
         }
         .content {
-          column-gap: 10px;
+          column-gap: calc(10 * var(--u));
         }
         .year-tab {
-          font-size: 0.56rem;
+          font-size: 56%;
         }
         .timeline {
-          --photo-h: 80px;
-          --frame-x: 10px;
-          --rail-label: 42px;
-          --rail-dot: 20px;
+          --frame-x: calc(10 * var(--u));
+          --rail-label: calc(42 * var(--u));
+          --rail-dot: calc(20 * var(--u));
         }
         .month-label {
-          padding-right: 8px;
-          font-size: 0.56rem;
+          padding-right: calc(8 * var(--u));
+          font-size: 56%;
         }
         .month-photos {
-          gap: 10px;
-          padding-left: 8px;
+          padding-left: calc(8 * var(--u));
         }
         .polaroid-row {
-          gap: 10px 8px;
+          gap: calc(10 * var(--u)) calc(8 * var(--u));
         }
         .polaroid {
-          padding: 5px 5px 18px;
+          padding: calc(5 * var(--u)) calc(5 * var(--u)) calc(18 * var(--u));
         }
         .lb-frame {
-          padding: 8px 8px 26px;
+          padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(26 * var(--u));
         }
         .lb-frame img {
-          max-width: calc(100vw - 48px);
+          max-width: calc(100vw - 48 * var(--u));
           max-height: 64vh;
+        }
+      }
+      @keyframes line-draw-x {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+      @keyframes line-draw-y {
+        from {
+          transform: scaleY(0);
+        }
+        to {
+          transform: scaleY(1);
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -1305,30 +1336,15 @@
         }
 
         const dimsOf = (photo) => photo.dims ?? [1200, 900]
-        const ROW_LIMIT = 6
 
         function polaroidCard(photo) {
           const [width, height] = dimsOf(photo)
-          const ratio = Number((width / height).toFixed(6))
           return `
-        <button class="polaroid" type="button" data-photo="${photo.id}" aria-label="${photo.title}" style="--ratio:${ratio}">
+        <button class="polaroid" type="button" data-photo="${photo.id}" aria-label="${photo.title}" style="--ratio:calc(${width} / ${height})">
           <span class="polaroid-photo">
             <img src="${photo.art ?? art(photo.scene)}" width="${width}" height="${height}" alt="${photo.alt}" loading="lazy">
           </span>
         </button>`
-        }
-
-        function polaroidRows(photos) {
-          const rows = []
-          for (let start = 0; start < photos.length; start += ROW_LIMIT) {
-            rows.push(photos.slice(start, start + ROW_LIMIT))
-          }
-          return rows
-            .map(
-              (row) =>
-                `<div class="polaroid-row${row.length < ROW_LIMIT ? ' polaroid-row--partial' : ''}">${row.map(polaroidCard).join('')}</div>`,
-            )
-            .join('')
         }
 
         function renderTimeline() {
@@ -1346,26 +1362,143 @@
             <section class="month-row" data-month="${key}" aria-label="${month} ${key.slice(0, 4)}">
               <span class="month-label">${month}</span>
               <div class="dot-col" aria-hidden="true"><span class="dot"></span></div>
-              <div class="month-photos">${polaroidRows(photos)}</div>
+              <div class="month-photos"><div class="polaroid-row">${photos.map(polaroidCard).join('')}</div></div>
             </section>`
             })
             .join('')
-          syncRowLayout()
         }
 
-        function syncRowLayout() {
-          document.querySelectorAll('.month-photos').forEach((month) => {
-            const rows = [...month.querySelectorAll('.polaroid-row')]
-            const lastRow = rows[rows.length - 1]
-            if (!lastRow) return
-            const cards = [...lastRow.querySelectorAll('.polaroid')]
-            if (cards.length < ROW_LIMIT) return
-            const firstTop = cards[0].getBoundingClientRect().top
-            const wrapped = cards.some(
-              (card) => Math.abs(card.getBoundingClientRect().top - firstTop) > 0.5,
+        const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+        function reveal(element, from, to, delay, duration, easing = 'ease-out') {
+          element.animate([from, to], { delay, duration, easing, fill: 'backwards' })
+        }
+
+        function revealLines(container) {
+          container.querySelectorAll('.month-row').forEach((row) => row.classList.add('is-drawing'))
+        }
+
+        function playIntro() {
+          if (reducedMotion()) return
+          document.querySelector('.topbar')?.classList.add('is-intro')
+          revealLines($('timeline'))
+          document
+            .querySelectorAll('.topbar .brand, .topbar .header-notes')
+            .forEach((element, index) => {
+              reveal(
+                element,
+                { opacity: 0, transform: 'translateY(calc(-8 * var(--u)))' },
+                { opacity: 1, transform: 'translateY(0)' },
+                index * 80,
+                520,
+              )
+            })
+          const yearTabs = $('year-tabs')
+          if (yearTabs) {
+            reveal(
+              yearTabs,
+              { opacity: 0, transform: 'translateY(calc(-6 * var(--u)))' },
+              { opacity: 1, transform: 'translateY(0)' },
+              160,
+              520,
             )
-            lastRow.classList.toggle('polaroid-row--partial', wrapped)
+          }
+          document.querySelectorAll('.month-label, .dot-col').forEach((element, index) => {
+            reveal(element, { opacity: 0 }, { opacity: 1 }, 120 + index * 90, 480)
           })
+          document.querySelectorAll('.polaroid').forEach((element, index) => {
+            reveal(
+              element,
+              { opacity: 0, transform: 'translateY(calc(18 * var(--u)))' },
+              { opacity: 1, transform: 'translateY(0)' },
+              160 + index * 55,
+              660,
+            )
+          })
+          const watermark = $('year-watermark')
+          if (watermark) {
+            reveal(
+              watermark,
+              { opacity: 0, transform: 'translateY(calc(24 * var(--u)))' },
+              { opacity: '3%', transform: 'translateY(0)' },
+              220,
+              1300,
+            )
+          }
+        }
+
+        let transitionToken = 0
+
+        function animateYearMeta() {
+          if (reducedMotion()) return
+          const activeTab = document.querySelector('#year-tabs .year-tab[aria-pressed="true"]')
+          if (activeTab) {
+            reveal(activeTab, { opacity: 0 }, { opacity: 1 }, 0, 320)
+          }
+          const watermark = $('year-watermark')
+          if (watermark) {
+            reveal(
+              watermark,
+              { opacity: 0, transform: 'translateY(calc(8 * var(--u)))' },
+              { opacity: '3%', transform: 'translateY(0)' },
+              0,
+              520,
+            )
+          }
+        }
+
+        function animateTimelineIn() {
+          if (reducedMotion()) return
+          revealLines($('timeline'))
+          document.querySelectorAll('#timeline .month-row').forEach((row, rowIndex) => {
+            const baseDelay = rowIndex * 70
+            const label = row.querySelector('.month-label')
+            const dot = row.querySelector('.dot-col')
+            if (label) reveal(label, { opacity: 0 }, { opacity: 1 }, baseDelay, 320)
+            if (dot) reveal(dot, { opacity: 0 }, { opacity: 1 }, baseDelay + 30, 320)
+            row.querySelectorAll('.polaroid').forEach((card, index) => {
+              reveal(
+                card,
+                { opacity: 0, transform: 'translateY(calc(12 * var(--u)))' },
+                { opacity: 1, transform: 'translateY(0)' },
+                baseDelay + index * 35,
+                480,
+              )
+            })
+          })
+        }
+
+        function switchTimeline() {
+          const token = ++transitionToken
+          if (reducedMotion()) {
+            renderTimeline()
+            return
+          }
+          const rows = [...document.querySelectorAll('#timeline .month-row')]
+          if (rows.length === 0) {
+            renderTimeline()
+            animateTimelineIn()
+            return
+          }
+          rows.forEach((row) => {
+            row.style.pointerEvents = 'none'
+          })
+          const exits = rows.map((row) =>
+            row.animate(
+              [
+                { opacity: 1, transform: 'translateY(0)' },
+                { opacity: 0, transform: 'translateY(calc(-6 * var(--u)))' },
+              ],
+              { duration: 160, easing: 'ease-in', fill: 'forwards' },
+            ),
+          )
+          Promise.all(exits.map((animation) => animation.finished.catch(() => undefined))).then(
+            () => {
+              if (token !== transitionToken) return
+              renderTimeline()
+              animateTimelineIn()
+            },
+          )
         }
 
         function showLightboxPhoto() {
@@ -1400,10 +1533,11 @@
 
         $('year-tabs').addEventListener('click', (event) => {
           const button = event.target.closest('[data-year]')
-          if (!button) return
+          if (!button || button.dataset.year === state.year) return
           state.year = button.dataset.year
           syncYearTabs()
-          renderTimeline()
+          animateYearMeta()
+          switchTimeline()
         })
 
         document.addEventListener('click', (event) => {
@@ -1432,10 +1566,10 @@
           if (lastTrigger && lastTrigger.isConnected) lastTrigger.focus()
         })
 
-        window.addEventListener('resize', syncRowLayout)
         renderYearTabs()
         syncYearTabs()
         renderTimeline()
+        playIntro()
       }
     </script>
   </body>
