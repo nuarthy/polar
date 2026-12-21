@@ -1,0 +1,9 @@
+% A Domain model package imports something other than `effect`, `@alchemy.run/domain`, or another model package. The model runs in memory in stories and on Durable Objects in production, so a host or app import ties it to one of them. Fix: define a port in the model, implement it in the model's server app under `apps/`, and provide it in that app's Worker layer.
+model_import(T) :- ref(_, T, _, _, _), startsWith(T, "effect").
+model_import(T) :- ref(_, T, _, _, _), startsWith(T, "packages/"), notStartsWith(T, "packages/rpc/").
+model_import(T) :- ref(_, T, _, _, _), startsWith(T, "@alchemy.run/domain"),
+  notMatchesRegex(T, "^@alchemy[.]run/domain/(Cloudflare|AWS|GCP|Rivet|EffectCluster|EffectUI|Foldkit)").
+ref(_, Target, _, File, Line),
+matchesRegex(File, "^packages/[^/]+/src/"),
+notStartsWith(File, "packages/rpc/"),
+!model_import(Target)

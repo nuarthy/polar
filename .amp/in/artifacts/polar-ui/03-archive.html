@@ -1,0 +1,1500 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Polar — Archive</title>
+    <style>
+      :root {
+        --paper: #f7f7f2;
+        --paper-2: #e9e7df;
+        --ink: #111111;
+        --muted: #67675f;
+        --line: #cfcec4;
+        --accent: #ff4b1f;
+        --sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        background: var(--paper);
+        color: var(--ink);
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+      }
+      a {
+        color: inherit;
+      }
+      .masthead {
+        border-bottom: 1px solid var(--ink);
+      }
+      .meta-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 13px 28px;
+        border-bottom: 1px solid var(--line);
+        font-family: var(--mono);
+        font-size: 0.57rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .meta-center {
+        color: var(--ink);
+      }
+      .sync {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--ink);
+      }
+      .sync i {
+        width: 7px;
+        height: 7px;
+        display: block;
+        background: var(--accent);
+      }
+      .banner {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 32px;
+        padding: 22px 28px 18px;
+      }
+      .banner h1 {
+        margin: 0;
+        font-size: clamp(5.8rem, 18vw, 15rem);
+        font-weight: 700;
+        line-height: 0.72;
+        letter-spacing: -0.08em;
+        text-transform: uppercase;
+      }
+      .banner-side {
+        max-width: 250px;
+        padding-bottom: 7px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .banner-side p {
+        margin: 0;
+        font-size: 0.84rem;
+        line-height: 1.45;
+        text-wrap: pretty;
+      }
+      .banner-side span {
+        font-family: var(--mono);
+        font-size: 0.56rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: 232px minmax(0, 1fr);
+        align-items: start;
+      }
+      .index {
+        position: sticky;
+        top: 0;
+        min-height: calc(100vh - 1px);
+        padding: 24px 22px 24px 28px;
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+      .count-block {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .count-number {
+        font-size: 5.1rem;
+        font-weight: 700;
+        line-height: 0.78;
+        letter-spacing: -0.07em;
+        font-variant-numeric: tabular-nums;
+      }
+      .count-label {
+        max-width: 17ch;
+        font-size: 0.76rem;
+        line-height: 1.35;
+        color: var(--muted);
+        text-wrap: balance;
+      }
+      .side-label {
+        margin: 0 0 9px;
+        font-family: var(--mono);
+        font-size: 0.55rem;
+        font-weight: 400;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .filter-list {
+        display: flex;
+        flex-direction: column;
+        border-top: 1px solid var(--line);
+      }
+      .filter-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        padding: 7px 4px;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        background: none;
+        text-align: left;
+        font-size: 0.77rem;
+        letter-spacing: 0.01em;
+        cursor: pointer;
+      }
+      .filter-count {
+        font-family: var(--mono);
+        font-size: 0.56rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .filter-btn[aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--paper);
+        padding-inline: 8px;
+      }
+      .filter-btn[aria-pressed='true'] .filter-count {
+        color: var(--accent);
+      }
+      .filter-btn:focus-visible,
+      .view-toggle button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .view-toggle {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border: 1px solid var(--ink);
+      }
+      .view-toggle button {
+        padding: 7px 8px;
+        border: 0;
+        background: transparent;
+        font-size: 0.72rem;
+        cursor: pointer;
+      }
+      .view-toggle button + button {
+        border-left: 1px solid var(--ink);
+      }
+      .view-toggle button[aria-pressed='true'] {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .side-note {
+        margin: auto 0 0;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        font-family: var(--mono);
+        font-size: 0.56rem;
+        line-height: 1.65;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .content {
+        min-width: 0;
+        padding: 22px 28px 0;
+      }
+      .content-bar {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--line);
+        font-family: var(--mono);
+        font-size: 0.57rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      #result-count {
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .photo-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 30px 18px;
+        padding: 20px 0 12px;
+      }
+      .photo {
+        display: block;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        text-align: left;
+        cursor: zoom-in;
+      }
+      .frame {
+        display: block;
+        overflow: hidden;
+        background: var(--paper-2);
+        aspect-ratio: var(--ratio);
+      }
+      .frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .photo:focus-visible {
+        outline: none;
+      }
+      .photo:focus-visible .frame {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+      }
+      .card-meta {
+        display: grid;
+        grid-template-columns: 25px minmax(0, 1fr);
+        gap: 4px 8px;
+        margin-top: 9px;
+        padding-top: 8px;
+        border-top: 1px solid var(--ink);
+      }
+      .card-no {
+        font-family: var(--mono);
+        font-size: 0.56rem;
+        letter-spacing: 0.04em;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+      }
+      .card-title {
+        font-size: 0.84rem;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        line-height: 1.3;
+      }
+      .card-sub {
+        font-family: var(--mono);
+        font-size: 0.53rem;
+        line-height: 1.55;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .index-list {
+        padding: 16px 0 12px;
+      }
+      .index-head,
+      .index-row {
+        display: grid;
+        grid-template-columns: 34px 64px minmax(120px, 1.1fr) minmax(130px, 1fr) 108px;
+        gap: 14px;
+        align-items: center;
+      }
+      .index-head {
+        padding: 0 0 8px;
+        border-bottom: 1px solid var(--ink);
+        font-family: var(--mono);
+        font-size: 0.54rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .index-row {
+        width: 100%;
+        padding: 10px 0;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        background: none;
+        text-align: left;
+        cursor: zoom-in;
+      }
+      .row-no {
+        font-family: var(--mono);
+        font-size: 0.57rem;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+      }
+      .row-thumb {
+        width: 64px;
+        height: 45px;
+        overflow: hidden;
+        background: var(--paper-2);
+      }
+      .row-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .row-title {
+        font-size: 0.86rem;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+      }
+      .row-tags,
+      .row-date {
+        font-family: var(--mono);
+        font-size: 0.54rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .row-date {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .index-row:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .empty {
+        margin: 0;
+        padding: 70px 0;
+        color: var(--muted);
+        font-size: 1.1rem;
+      }
+      .site-footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+        padding: 16px 0 32px;
+        border-top: 1px solid var(--ink);
+        font-family: var(--mono);
+        font-size: 0.54rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      @media (hover: hover) {
+        .photo:hover .frame img {
+          transform: scale(1.03);
+        }
+        .photo:hover .card-title {
+          color: var(--accent);
+        }
+        .index-row:hover {
+          background: var(--paper-2);
+        }
+        .filter-btn:hover:not([aria-pressed='true']) {
+          background: var(--paper-2);
+        }
+      }
+      dialog.lightbox {
+        width: min(1100px, calc(100vw - 48px));
+        max-width: none;
+        max-height: none;
+        padding: 0;
+        border: 1px solid var(--ink);
+        background: var(--paper);
+        color: var(--ink);
+        overflow: visible;
+      }
+      dialog.lightbox::backdrop {
+        background: rgba(17, 17, 17, 0.82);
+      }
+      html:has(dialog[open]) {
+        overflow: hidden;
+      }
+      .lb-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.68fr);
+        max-height: calc(100vh - 48px);
+        overflow: hidden;
+        background: var(--paper);
+      }
+      .lb-media {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        min-height: 0;
+        background: var(--paper-2);
+      }
+      .lb-media img {
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: calc(100vh - 48px);
+        object-fit: contain;
+      }
+      .lb-info {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        min-height: 0;
+        padding: 22px 24px 20px;
+        border-left: 1px solid var(--ink);
+        overflow-y: auto;
+      }
+      .lb-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .lb-counter {
+        font-family: var(--mono);
+        font-size: 0.57rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .lb-close {
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--ink);
+        background: transparent;
+        display: grid;
+        place-items: center;
+        font-size: 1.15rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .lb-close:hover {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .lb-close:focus-visible,
+      .lb-nav button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .lb-text {
+        flex: 1;
+      }
+      .lb-kicker {
+        margin: 0 0 12px;
+        font-family: var(--mono);
+        font-size: 0.55rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .lb-text h2 {
+        margin: 0;
+        font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+        font-weight: 600;
+        line-height: 0.98;
+        letter-spacing: -0.05em;
+        text-wrap: balance;
+      }
+      .lb-date {
+        margin: 14px 0 0;
+        font-family: var(--mono);
+        font-size: 0.57rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .lb-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 16px;
+      }
+      .lb-tag {
+        padding: 4px 7px;
+        background: var(--accent);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 0.55rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .lb-note {
+        margin: 28px 0 0;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.74rem;
+        line-height: 1.55;
+      }
+      .lb-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+      .lb-nav button {
+        width: 38px;
+        height: 38px;
+        border: 1px solid var(--ink);
+        background: var(--accent);
+        color: var(--ink);
+        display: grid;
+        place-items: center;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+      .lb-nav button:hover {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .lb-position {
+        font-family: var(--mono);
+        font-size: 0.56rem;
+        color: var(--muted);
+      }
+      @media (max-width: 1120px) {
+        .photo-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 960px) {
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+        .index {
+          position: static;
+          min-height: 0;
+          padding: 20px 20px 18px;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr) auto;
+          align-items: start;
+          gap: 18px 26px;
+        }
+        .count-block {
+          grid-row: span 2;
+        }
+        .filter-group {
+          min-width: 0;
+        }
+        .filter-list {
+          flex-direction: row;
+          flex-wrap: wrap;
+          gap: 5px;
+          border-top: 0;
+        }
+        .filter-btn {
+          width: auto;
+          gap: 7px;
+          padding: 5px 8px;
+          border: 1px solid var(--line);
+        }
+        .filter-btn[aria-pressed='true'] {
+          border-color: var(--ink);
+        }
+        .side-note {
+          display: none;
+        }
+        .content {
+          padding: 20px 20px 0;
+        }
+        .lb-card {
+          grid-template-columns: 1fr;
+          max-height: calc(100vh - 24px);
+        }
+        .lb-media img {
+          max-height: 46vh;
+        }
+        .lb-info {
+          border-left: 0;
+          border-top: 1px solid var(--ink);
+        }
+        dialog.lightbox {
+          width: calc(100vw - 24px);
+        }
+      }
+      @media (max-width: 680px) {
+        .meta-row {
+          padding: 11px 20px;
+        }
+        .meta-center {
+          display: none;
+        }
+        .banner {
+          display: block;
+          padding: 18px 20px 14px;
+        }
+        .banner h1 {
+          font-size: clamp(4.9rem, 25vw, 8.5rem);
+        }
+        .banner-side {
+          display: none;
+        }
+        .index {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .count-block {
+          flex-direction: row;
+          align-items: baseline;
+          gap: 12px;
+          grid-row: auto;
+        }
+        .count-number {
+          font-size: 2.9rem;
+        }
+        .count-label {
+          max-width: none;
+        }
+        .view-group {
+          display: none;
+        }
+        .photo-grid {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+        .index-head,
+        .index-row {
+          grid-template-columns: 24px 50px minmax(0, 1fr) 84px;
+          gap: 10px;
+        }
+        .index-head span:nth-child(4),
+        .row-tags {
+          display: none;
+        }
+        .row-thumb {
+          width: 50px;
+          height: 38px;
+        }
+        .content-bar {
+          font-size: 0.52rem;
+        }
+        .site-footer {
+          flex-direction: column;
+          padding-bottom: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="meta-row">
+        <span>Polar archive / Vol. 01</span>
+        <span class="meta-center">Personal photography — Nuarthy</span>
+        <span class="sync"><i aria-hidden="true"></i>Auto-updated from R2</span>
+      </div>
+      <div class="banner">
+        <h1>Polar</h1>
+        <div class="banner-side">
+          <p>Pictures filed by date and sorted by eye.</p>
+          <span>Jakarta / 2026</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="index" aria-label="Archive controls">
+        <div class="count-block">
+          <span class="count-number" id="count-number">12</span>
+          <span class="count-label" id="count-label">photographs in the archive</span>
+        </div>
+        <div class="filter-group">
+          <h2 class="side-label">Categories</h2>
+          <div
+            class="filter-list"
+            id="filters"
+            role="group"
+            aria-label="Filter photographs by category"
+          ></div>
+        </div>
+        <div class="view-group">
+          <h2 class="side-label">View</h2>
+          <div class="view-toggle" id="view-toggle" role="group" aria-label="Choose layout">
+            <button type="button" data-view="grid" aria-pressed="true">Grid</button>
+            <button type="button" data-view="index" aria-pressed="false">Index</button>
+          </div>
+        </div>
+        <p class="side-note">
+          New files appear automatically after they reach R2. Categories are suggested by the vision
+          model.
+        </p>
+      </aside>
+
+      <main class="content">
+        <div class="content-bar">
+          <span id="view-title">All photographs</span>
+          <span id="result-count" aria-live="polite">12 items</span>
+        </div>
+        <section id="view-root" aria-label="Photo archive"></section>
+        <footer class="site-footer">
+          <span>Polar — personal archive by Nuarthy.</span>
+          <span>Variation 03 · Archive · sample photographs</span>
+        </footer>
+      </main>
+    </div>
+
+    <dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-title">
+      <div class="lb-card">
+        <div class="lb-media"><img id="lightbox-image" alt="" /></div>
+        <div class="lb-info">
+          <div class="lb-top">
+            <span class="lb-counter" id="lightbox-counter"></span>
+            <button class="lb-close" id="lightbox-close" type="button" aria-label="Close viewer">
+              ×
+            </button>
+          </div>
+          <div class="lb-text">
+            <p class="lb-kicker">Polar / Archive</p>
+            <h2 id="lightbox-title"></h2>
+            <p class="lb-date" id="lightbox-date"></p>
+            <div class="lb-tags" id="lightbox-tags"></div>
+            <p class="lb-note">Auto-synced from R2. New uploads appear without a manual refresh.</p>
+          </div>
+          <div class="lb-nav">
+            <button id="lightbox-prev" type="button" aria-label="Previous photo">←</button>
+            <span class="lb-position" id="lightbox-position"></span>
+            <button id="lightbox-next" type="button" aria-label="Next photo">→</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script>
+      {
+        const CATEGORIES = [
+          'animals',
+          'architecture',
+          'art',
+          'city',
+          'food',
+          'nature',
+          'other',
+          'people',
+          'travel',
+        ]
+
+        const PHOTOS = [
+          {
+            id: 'harbour-morning',
+            title: 'Harbour morning',
+            scene: 'harbour',
+            date: '2026-12-14',
+            categories: ['animals', 'nature'],
+            ratio: '4 / 3',
+            alt: 'A seagull resting on a pale harbour wall above calm water.',
+          },
+          {
+            id: 'warung-lunch',
+            title: 'Warung lunch',
+            scene: 'warung',
+            date: '2026-12-09',
+            categories: ['food', 'travel'],
+            ratio: '4 / 5',
+            alt: 'A shared table of rice, vegetables, and sambal on a banana leaf.',
+          },
+          {
+            id: 'tanah-lot',
+            title: 'Tanah Lot at dusk',
+            scene: 'temple',
+            date: '2026-11-28',
+            categories: ['travel', 'architecture', 'nature'],
+            ratio: '4 / 5',
+            alt: 'A sea temple silhouetted against an orange sunset.',
+          },
+          {
+            id: 'jakarta-rain',
+            title: 'Jakarta after rain',
+            scene: 'rain',
+            date: '2026-11-19',
+            categories: ['city', 'architecture'],
+            ratio: '4 / 3',
+            alt: 'A rain-soaked street with lit windows and neon reflections.',
+          },
+          {
+            id: 'sunday-morning',
+            title: 'Sunday morning',
+            scene: 'sunday',
+            date: '2026-11-08',
+            categories: ['people', 'food'],
+            ratio: '1 / 1',
+            alt: 'Coffee and a warm pastry on a sunlit breakfast table.',
+          },
+          {
+            id: 'kawah-ijen',
+            title: 'Kawah Ijen blue fire',
+            scene: 'ijen',
+            date: '2026-10-22',
+            categories: ['nature', 'travel'],
+            ratio: '4 / 3',
+            alt: 'A turquoise glow rising from the crater of a volcano at night.',
+          },
+          {
+            id: 'monas',
+            title: 'Monas, 9:40',
+            scene: 'monas',
+            date: '2026-10-11',
+            categories: ['architecture', 'city'],
+            ratio: '4 / 5',
+            alt: 'A pale stone monument against a warm morning sky.',
+          },
+          {
+            id: 'ink-study',
+            title: 'Ink study #12',
+            scene: 'sketch',
+            date: '2026-09-30',
+            categories: ['art'],
+            ratio: '1 / 1',
+            alt: 'Loose black ink strokes and a red date stamp on paper.',
+          },
+          {
+            id: 'bandung-hills',
+            title: 'Bandung hills',
+            scene: 'hills',
+            date: '2026-09-18',
+            categories: ['nature'],
+            ratio: '16 / 10',
+            alt: 'Soft green tea hills fading into cool morning mist.',
+          },
+          {
+            id: 'batik-study',
+            title: 'Batik study',
+            scene: 'batik',
+            date: '2026-09-04',
+            categories: ['art', 'other'],
+            ratio: '1 / 1',
+            alt: 'An indigo batik cloth with gold and rust repeating motifs.',
+          },
+          {
+            id: 'nasi-goreng',
+            title: 'Nasi goreng',
+            scene: 'nasi',
+            date: '2026-08-21',
+            categories: ['food'],
+            ratio: '4 / 3',
+            alt: 'A plate of nasi goreng with a fried egg and cucumber.',
+          },
+          {
+            id: 'alley-cats',
+            title: 'Alley cats',
+            scene: 'cats',
+            date: '2026-08-09',
+            categories: ['animals', 'city'],
+            ratio: '4 / 5',
+            alt: 'Two cats in a narrow alley under a warm evening lamp.',
+          },
+        ]
+
+        const displayCategory = (category) => category.charAt(0).toUpperCase() + category.slice(1)
+
+        const formatDate = (iso) =>
+          new Intl.DateTimeFormat('en-GB', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            timeZone: 'UTC',
+          }).format(new Date(`${iso}T00:00:00Z`))
+
+        const formatMonth = (iso) =>
+          new Intl.DateTimeFormat('en-GB', {
+            month: 'long',
+            year: 'numeric',
+            timeZone: 'UTC',
+          }).format(new Date(`${iso}T00:00:00Z`))
+
+        const photosInCategory = (category) =>
+          category === 'all'
+            ? PHOTOS
+            : PHOTOS.filter((photo) => photo.categories.includes(category))
+
+        const countFor = (category) => photosInCategory(category).length
+
+        const SCENES = {
+          harbour: () => `
+    <defs>
+      <linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e7eef2"/>
+        <stop offset="0.62" stop-color="#c7dce5"/>
+      </linearGradient>
+      <linearGradient id="hSea" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#b9d3df"/>
+        <stop offset="1" stop-color="#8cb3c6"/>
+      </linearGradient>
+    </defs>
+    <rect width="1200" height="900" fill="url(#hSky)"/>
+    <circle cx="935" cy="160" r="74" fill="#fff8e6" opacity="0.7"/>
+    <rect y="435" width="1200" height="270" fill="url(#hSea)"/>
+    <path d="M0 480 Q 180 462 360 478 T 720 474 T 1200 480" fill="none" stroke="#e9f1f4" stroke-width="6" opacity="0.45"/>
+    <path d="M0 560 Q 200 548 420 560 T 900 556 T 1200 562" fill="none" stroke="#d8e5ea" stroke-width="4" opacity="0.4"/>
+    <path d="M185 520 L 185 454 L 220 510 Z" fill="#fffdf6" opacity="0.8"/>
+    <path d="M170 522 L 246 522 L 234 538 L 180 538 Z" fill="#5c6d73" opacity="0.65"/>
+    <rect y="678" width="1200" height="70" fill="#efece3"/>
+    <rect y="744" width="1200" height="156" fill="#d5cfc2"/>
+    <rect y="700" width="1200" height="14" fill="#8e948e" opacity="0.3"/>
+    <ellipse cx="600" cy="548" rx="128" ry="54" fill="#fbfbf7"/>
+    <path d="M500 520 C 560 452 700 470 738 526 C 690 510 615 516 560 552 Z" fill="#cfd8dc"/>
+    <path d="M675 532 C 735 522 770 500 808 504 C 786 530 748 552 700 558 Z" fill="#9aa7ae"/>
+    <circle cx="722" cy="506" r="44" fill="#fcfcf8"/>
+    <path d="M760 498 L 832 512 L 758 524 Z" fill="#e46b39"/>
+    <circle cx="742" cy="494" r="6" fill="#20272d"/>
+    <path d="M664 590 L 664 658" stroke="#e46b39" stroke-width="10" stroke-linecap="round"/>
+    <path d="M704 592 L 704 658" stroke="#e46b39" stroke-width="10" stroke-linecap="round"/>
+    <path d="M648 660 L 684 660 M 688 660 L 724 660" stroke="#e46b39" stroke-width="8" stroke-linecap="round"/>
+    <path d="M452 566 C 398 556 360 570 336 596 C 396 594 434 584 468 584 Z" fill="#e8ecee"/>
+  `,
+          warung: () => `
+    <defs>
+      <radialGradient id="wTable" cx="0.5" cy="0.4" r="0.8">
+        <stop offset="0" stop-color="#9f5b3f"/>
+        <stop offset="1" stop-color="#5b3025"/>
+      </radialGradient>
+    </defs>
+    <rect width="1200" height="900" fill="url(#wTable)"/>
+    <g stroke="#3c211b" stroke-width="4" opacity="0.35">
+      <path d="M0 180 H1200"/><path d="M0 420 H1200"/><path d="M0 660 H1200"/>
+    </g>
+    <rect x="130" y="120" width="940" height="660" rx="56" fill="#e5d6a5"/>
+    <path d="M130 380 H1070" stroke="#c5b684" stroke-width="4" opacity="0.5"/>
+    <circle cx="425" cy="410" r="196" fill="#f8f3e8"/>
+    <circle cx="425" cy="410" r="160" fill="#efe6d2"/>
+    <ellipse cx="425" cy="420" rx="135" ry="95" fill="#fffdf6"/>
+    <path d="M300 420 Q 425 330 550 420" fill="none" stroke="#fffdf6" stroke-width="55" opacity="0.6"/>
+    <g fill="#cb6f38">
+      <circle cx="365" cy="390" r="22"/><circle cx="430" cy="360" r="18"/>
+      <circle cx="475" cy="420" r="20"/><circle cx="390" cy="450" r="16"/>
+    </g>
+    <g fill="#3d7b54">
+      <circle cx="330" cy="470" r="28"/><circle cx="500" cy="470" r="32"/>
+      <circle cx="520" cy="342" r="24"/>
+    </g>
+    <circle cx="820" cy="300" r="118" fill="#f5e6c5"/>
+    <circle cx="820" cy="300" r="86" fill="#b83e2e"/>
+    <path d="M757 278 Q 820 250 883 278" fill="none" stroke="#f5c36a" stroke-width="14" opacity="0.8"/>
+    <g fill="#f1c04b">
+      <circle cx="800" cy="320" r="10"/><circle cx="840" cy="290" r="9"/><circle cx="850" cy="332" r="8"/>
+    </g>
+    <rect x="720" y="510" width="260" height="110" rx="32" fill="#f1e4c6"/>
+    <path d="M760 548 H940 M760 580 H900" stroke="#a6714a" stroke-width="9" stroke-linecap="round"/>
+    <g stroke="#f7eee1" stroke-width="7" fill="none" opacity="0.7" stroke-linecap="round">
+      <path d="M395 240 C 370 200 420 180 395 140"/>
+      <path d="M455 250 C 430 210 480 190 455 150"/>
+    </g>
+    <path d="M1020 80 L 1150 210" stroke="#222018" stroke-width="14" stroke-linecap="round"/>
+  `,
+          temple: () => `
+    <defs>
+      <linearGradient id="tSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#5c4a78"/>
+        <stop offset="0.45" stop-color="#e58a5e"/>
+        <stop offset="1" stop-color="#f8cc7c"/>
+      </linearGradient>
+      <linearGradient id="tSea" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#db8f70"/>
+        <stop offset="1" stop-color="#5e5574"/>
+      </linearGradient>
+    </defs>
+    <rect width="1200" height="900" fill="url(#tSky)"/>
+    <circle cx="740" cy="350" r="95" fill="#ffe8a9" opacity="0.9"/>
+    <g fill="#f7d29c" opacity="0.45">
+      <ellipse cx="230" cy="220" rx="220" ry="38"/><ellipse cx="920" cy="180" rx="260" ry="34"/>
+    </g>
+    <rect y="515" width="1200" height="385" fill="url(#tSea)"/>
+    <g stroke="#f1b587" stroke-width="3" opacity="0.45">
+      <path d="M0 560 H1200"/><path d="M0 606 H1200"/><path d="M0 660 H1200"/><path d="M0 730 H1200"/>
+    </g>
+    <circle cx="740" cy="600" r="45" fill="#ffd48d" opacity="0.28"/>
+    <path d="M220 650 Q 360 500 560 610 Q 510 690 220 650 Z" fill="#272231"/>
+    <path d="M700 652 Q 840 540 1040 610 Q 1080 690 700 652 Z" fill="#231e2c"/>
+    <g fill="#1c1926">
+      <rect x="450" y="450" width="170" height="50"/>
+      <rect x="420" y="500" width="230" height="40"/>
+      <rect x="395" y="540" width="280" height="42"/>
+      <rect x="370" y="582" width="330" height="46"/>
+      <rect x="345" y="628" width="380" height="30"/>
+      <path d="M395 540 L 495 482 L 595 540 Z"/>
+      <path d="M380 500 L 495 438 L 610 500 Z"/>
+      <path d="M430 460 L 495 425 L 560 460 Z"/>
+      <rect x="476" y="390" width="38" height="80"/>
+      <path d="M480 390 Q 495 340 510 390 Z"/>
+    </g>
+    <g fill="#f5bf68">
+      <rect x="478" y="474" width="20" height="28" opacity="0.85"/>
+      <rect x="472" y="524" width="18" height="30"/>
+      <rect x="518" y="524" width="18" height="30"/>
+    </g>
+    <g stroke="#ffe7bf" stroke-width="5" fill="none" opacity="0.7" stroke-linecap="round">
+      <path d="M155 300 q 24 -22 48 0 q 24 -22 48 0"/>
+      <path d="M900 280 q 20 -18 40 0 q 20 -18 40 0"/>
+    </g>
+  `,
+          rain: () => `
+    <defs>
+      <linearGradient id="rSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#081a27"/>
+        <stop offset="0.55" stop-color="#123b4c"/>
+        <stop offset="1" stop-color="#d5684a"/>
+      </linearGradient>
+      <linearGradient id="rStreet" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0d2633"/>
+        <stop offset="1" stop-color="#061019"/>
+      </linearGradient>
+    </defs>
+    <rect width="1200" height="900" fill="url(#rSky)"/>
+    <rect x="90" y="160" width="170" height="470" fill="#0c2532"/>
+    <rect x="280" y="90" width="210" height="540" fill="#102f3d"/>
+    <rect x="510" y="190" width="150" height="440" fill="#0a202b"/>
+    <rect x="690" y="120" width="240" height="510" fill="#113343"/>
+    <rect x="950" y="210" width="170" height="420" fill="#0a212d"/>
+    <g fill="#ffd37d" opacity="0.85">
+      <rect x="130" y="220" width="22" height="30"/><rect x="190" y="320" width="22" height="30"/>
+      <rect x="330" y="160" width="26" height="34"/><rect x="410" y="260" width="26" height="34"/>
+      <rect x="330" y="380" width="26" height="34"/><rect x="740" y="200" width="28" height="36"/>
+      <rect x="840" y="300" width="28" height="36"/><rect x="750" y="430" width="28" height="36"/>
+    </g>
+    <rect y="600" width="1200" height="300" fill="url(#rStreet)"/>
+    <g fill="#d5684a" opacity="0.35">
+      <rect x="140" y="620" width="60" height="220"/><rect x="360" y="630" width="36" height="190"/>
+      <rect x="760" y="625" width="70" height="230"/>
+    </g>
+    <g fill="#7fe1d8" opacity="0.35">
+      <rect x="250" y="640" width="30" height="180"/><rect x="520" y="628" width="44" height="200"/>
+      <rect x="910" y="640" width="40" height="180"/>
+    </g>
+    <g stroke="#a6d9e5" stroke-width="3" opacity="0.35">
+      <path d="M80 60 L 0 260"/><path d="M240 40 L 150 280"/><path d="M420 30 L 330 270"/>
+      <path d="M600 20 L 510 280"/><path d="M780 30 L 690 270"/><path d="M960 20 L 870 280"/>
+      <path d="M1140 40 L 1050 280"/>
+    </g>
+    <path d="M560 560 Q 620 480 680 560 Z" fill="#e56848"/>
+    <path d="M620 560 V 700" stroke="#1a1c26" stroke-width="12"/>
+    <circle cx="620" cy="528" r="24" fill="#1b1c26"/>
+  `,
+          sunday: () => `
+    <defs>
+      <radialGradient id="sTable" cx="0.5" cy="0.45" r="0.8">
+        <stop offset="0" stop-color="#f7e8d2"/>
+        <stop offset="1" stop-color="#d8b99a"/>
+      </radialGradient>
+    </defs>
+    <rect width="1200" height="900" fill="url(#sTable)"/>
+    <rect x="560" y="70" width="560" height="760" rx="50" fill="#f5eee4" transform="rotate(8 840 450)"/>
+    <circle cx="390" cy="450" r="250" fill="#fffaf2"/>
+    <circle cx="390" cy="450" r="212" fill="#e9d8c2"/>
+    <circle cx="390" cy="450" r="166" fill="#5b3728"/>
+    <path d="M390 336 C 318 382 320 480 390 520 C 460 480 462 382 390 336 Z" fill="#e9d0b2"/>
+    <path d="M390 370 C 350 400 350 452 390 474 C 430 452 430 400 390 370 Z" fill="#f6e3ca"/>
+    <g stroke="#f4e4ce" stroke-width="9" stroke-linecap="round" opacity="0.7">
+      <path d="M340 240 C 315 205 365 185 340 150"/>
+      <path d="M430 236 C 405 201 455 181 430 146"/>
+    </g>
+    <rect x="740" y="250" width="280" height="48" rx="24" fill="#bb8f6a"/>
+    <rect x="710" y="320" width="320" height="48" rx="24" fill="#c69a72"/>
+    <rect x="760" y="390" width="230" height="46" rx="23" fill="#d1a67c"/>
+    <circle cx="860" cy="630" r="125" fill="#fff8ec"/>
+    <path d="M760 630 Q 860 510 960 630 Q 870 590 760 630 Z" fill="#cf8a4f"/>
+    <g fill="#8f5140">
+      <circle cx="838" cy="600" r="8"/><circle cx="885" cy="620" r="8"/><circle cx="845" cy="650" r="8"/>
+    </g>
+    <path d="M1090 130 C 1050 200 1070 280 1120 310" stroke="#7e9a7a" stroke-width="12" fill="none"/>
+    <g fill="#9db39a">
+      <ellipse cx="1080" cy="190" rx="36" ry="14" transform="rotate(-30 1080 190)"/>
+      <ellipse cx="1110" cy="240" rx="38" ry="14" transform="rotate(25 1110 240)"/>
+    </g>
+  `,
+          ijen: () => `
+    <defs>
+      <linearGradient id="iSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#071526"/>
+        <stop offset="0.55" stop-color="#11334b"/>
+        <stop offset="1" stop-color="#1a4f61"/>
+      </linearGradient>
+      <radialGradient id="iGlow" cx="0.5" cy="0.55" r="0.45">
+        <stop offset="0" stop-color="#51f3e0" stop-opacity="0.9"/>
+        <stop offset="0.5" stop-color="#2aa9ba" stop-opacity="0.4"/>
+        <stop offset="1" stop-color="#0d3446" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1200" height="900" fill="url(#iSky)"/>
+    <g fill="#d9f6ff" opacity="0.8">
+      <circle cx="140" cy="110" r="3"/><circle cx="300" cy="70" r="2"/><circle cx="470" cy="160" r="3"/>
+      <circle cx="760" cy="80" r="2"/><circle cx="1010" cy="130" r="3"/><circle cx="1100" cy="60" r="2"/>
+      <circle cx="880" cy="210" r="2"/>
+    </g>
+    <path d="M0 560 L 240 390 L 430 470 L 640 330 L 890 450 L 1200 360 L 1200 900 L 0 900 Z" fill="#0b1f2c"/>
+    <ellipse cx="640" cy="620" rx="360" ry="220" fill="url(#iGlow)"/>
+    <path d="M240 720 Q 390 590 620 610 Q 840 560 1000 730 L 1200 900 L 0 900 Z" fill="#0f2836"/>
+    <g fill="none" stroke="#6df7e7" opacity="0.55" stroke-width="8" stroke-linecap="round">
+      <path d="M450 640 C 500 590 550 640 600 600"/>
+      <path d="M620 620 C 660 570 710 620 760 585"/>
+      <path d="M550 700 C 620 660 700 705 770 670"/>
+    </g>
+    <g fill="#e8e5d6">
+      <circle cx="380" cy="710" r="15"/><circle cx="420" cy="742" r="18"/>
+      <circle cx="340" cy="760" r="14"/><circle cx="470" cy="780" r="16"/>
+    </g>
+  `,
+          monas: () => `
+    <defs>
+      <linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f6efe3"/>
+        <stop offset="1" stop-color="#d9cfbf"/>
+      </linearGradient>
+    </defs>
+    <rect width="1200" height="900" fill="url(#mSky)"/>
+    <circle cx="260" cy="220" r="120" fill="#fff9ec" opacity="0.85"/>
+    <rect y="720" width="1200" height="180" fill="#a8a08d"/>
+    <rect x="90" y="760" width="1020" height="18" fill="#c0b8a4" opacity="0.8"/>
+    <path d="M545 720 L 575 335 L 625 335 L 655 720 Z" fill="#f4f0e7"/>
+    <path d="M625 335 L 655 720 L 680 720 L 625 335 Z" fill="#d0c7b5"/>
+    <rect x="558" y="300" width="84" height="46" fill="#eae4d6"/>
+    <path d="M565 300 Q 600 230 635 300 Z" fill="#e2b44f"/>
+    <path d="M585 286 Q 600 250 615 286 Z" fill="#f6d787"/>
+    <path d="M540 720 L 900 720 L 980 790 L 460 790 Z" fill="#4d4b44" opacity="0.25"/>
+    <g fill="#6b685e" opacity="0.4">
+      <rect x="160" y="640" width="40" height="80"/><rect x="230" y="660" width="34" height="60"/>
+      <rect x="900" y="650" width="46" height="70"/>
+    </g>
+    <g stroke="#8f8675" stroke-width="4" opacity="0.55">
+      <path d="M0 780 H1200"/><path d="M0 820 H1200"/><path d="M0 860 H1200"/>
+    </g>
+  `,
+          sketch: () => `
+    <rect width="1200" height="900" fill="#eee9dc"/>
+    <g stroke="#d6d0bf" stroke-width="1">
+      <path d="M100 0 V900"/><path d="M250 0 V900"/><path d="M400 0 V900"/><path d="M550 0 V900"/>
+      <path d="M700 0 V900"/><path d="M850 0 V900"/><path d="M1000 0 V900"/><path d="M0 100 H1200"/>
+      <path d="M0 250 H1200"/><path d="M0 400 H1200"/><path d="M0 550 H1200"/><path d="M0 700 H1200"/>
+      <path d="M0 850 H1200"/>
+    </g>
+    <path d="M260 650 C 330 470 470 330 650 300 C 580 440 560 610 650 720 C 500 700 390 690 260 650 Z" fill="none" stroke="#1f1c17" stroke-width="26" stroke-linejoin="round"/>
+    <path d="M650 300 C 700 390 710 520 660 640" fill="none" stroke="#1f1c17" stroke-width="14" stroke-linecap="round"/>
+    <path d="M400 620 C 470 520 540 480 610 460" fill="none" stroke="#b3422d" stroke-width="10" stroke-linecap="round"/>
+    <path d="M780 500 C 840 430 900 430 930 500 C 900 580 830 600 780 560" fill="none" stroke="#1f1c17" stroke-width="8" stroke-linecap="round"/>
+    <g stroke="#1f1c17" stroke-width="4" fill="none">
+      <path d="M220 250 q 40 -30 80 0"/><path d="M900 220 q 30 -20 60 0"/>
+    </g>
+    <rect x="840" y="670" width="150" height="150" rx="20" fill="#b3422d"/>
+    <text x="915" y="735" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="24" fill="#f5eee2">12</text>
+    <text x="915" y="775" text-anchor="middle" font-family="ui-sans-serif, sans-serif" font-size="20" fill="#f5eee2">SEP</text>
+  `,
+          hills: () => `
+    <defs>
+      <linearGradient id="hillsSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#dce8e2"/><stop offset="1" stop-color="#f4efe2"/>
+      </linearGradient>
+      <linearGradient id="hills1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#a9c4a0"/><stop offset="1" stop-color="#6e936f"/>
+      </linearGradient>
+      <linearGradient id="hills2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#7fa27e"/><stop offset="1" stop-color="#456a50"/>
+      </linearGradient>
+    </defs>
+    <rect width="1200" height="900" fill="url(#hillsSky)"/>
+    <path d="M0 420 Q 300 280 620 390 Q 900 300 1200 420 L 1200 900 L 0 900 Z" fill="url(#hills1)"/>
+    <path d="M0 570 Q 320 440 650 540 Q 940 470 1200 570 L 1200 900 L 0 900 Z" fill="url(#hills2)"/>
+    <path d="M0 720 Q 320 610 660 690 Q 920 640 1200 710 L 1200 900 L 0 900 Z" fill="#345340"/>
+    <g stroke="#d5e2cf" stroke-width="12" fill="none" opacity="0.5">
+      <path d="M0 450 Q 300 330 620 425 Q 900 340 1200 450"/>
+      <path d="M0 610 Q 320 500 650 580 Q 940 520 1200 610"/>
+    </g>
+    <g fill="none" stroke="#2f4c3a" stroke-width="5" opacity="0.25">
+      <path d="M80 520 Q 320 450 560 520"/><path d="M640 520 Q 880 450 1120 520"/>
+      <path d="M120 680 Q 380 610 620 680"/><path d="M700 680 Q 940 610 1160 680"/>
+    </g>
+    <path d="M950 250 L 950 430" stroke="#4b3c2e" stroke-width="12"/>
+    <circle cx="950" cy="220" r="90" fill="#56775a"/>
+    <circle cx="890" cy="250" r="58" fill="#648768"/>
+    <circle cx="1010" cy="255" r="62" fill="#4f7054"/>
+  `,
+          batik: () => `
+    <defs>
+      <pattern id="batik" width="240" height="240" patternUnits="userSpaceOnUse">
+        <rect width="240" height="240" fill="#25355c"/>
+        <g fill="none" stroke="#dfb06d" stroke-width="7" opacity="0.9">
+          <circle cx="120" cy="120" r="76"/><circle cx="120" cy="120" r="46"/>
+          <path d="M120 20 V80 M120 160 V220 M20 120 H80 M160 120 H220"/>
+          <path d="M48 48 L 86 86 M154 154 L 192 192 M192 48 L 154 86 M86 154 L 48 192"/>
+          <path d="M0 0 Q 60 40 0 80 Q -60 40 0 0 M240 0 Q 180 40 240 80 Q 300 40 240 0 M0 240 Q 60 200 0 160 Q -60 200 0 240 M240 240 Q 180 200 240 160 Q 300 200 240 240"/>
+        </g>
+        <g fill="#c25a43" opacity="0.85">
+          <circle cx="120" cy="120" r="16"/><circle cx="120" cy="34" r="10"/>
+          <circle cx="206" cy="120" r="10"/><circle cx="120" cy="206" r="10"/><circle cx="34" cy="120" r="10"/>
+        </g>
+      </pattern>
+      <linearGradient id="batikShade" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#060b1d" stop-opacity="0.35"/>
+      </linearGradient>
+    </defs>
+    <rect width="1200" height="900" fill="url(#batik)"/>
+    <rect width="1200" height="900" fill="url(#batikShade)"/>
+    <rect x="380" y="250" width="440" height="400" rx="12" fill="#f0e2c7" opacity="0.92"/>
+    <rect x="420" y="290" width="360" height="320" fill="none" stroke="#25355c" stroke-width="6"/>
+    <g fill="none" stroke="#25355c" stroke-width="5">
+      <circle cx="600" cy="450" r="100"/><circle cx="600" cy="450" r="60"/>
+      <path d="M600 310 V370 M600 530 V590 M460 450 H520 M680 450 H740"/>
+    </g>
+    <circle cx="600" cy="450" r="26" fill="#c25a43"/>
+  `,
+          nasi: () => `
+    <defs>
+      <radialGradient id="nasiTable" cx="0.5" cy="0.45" r="0.8">
+        <stop offset="0" stop-color="#3d4a4b"/><stop offset="1" stop-color="#172022"/>
+      </radialGradient>
+    </defs>
+    <rect width="1200" height="900" fill="url(#nasiTable)"/>
+    <ellipse cx="600" cy="470" rx="430" ry="310" fill="#102a33"/>
+    <ellipse cx="600" cy="460" rx="370" ry="260" fill="#6c8b63"/>
+    <ellipse cx="600" cy="455" rx="290" ry="200" fill="#f4f0e4"/>
+    <path d="M420 500 C 410 380 540 310 660 340 C 770 360 800 480 740 540 C 650 600 480 590 420 500 Z" fill="#e7b84f"/>
+    <g fill="#d7a43e" opacity="0.75">
+      <circle cx="510" cy="420" r="12"/><circle cx="570" cy="380" r="10"/><circle cx="650" cy="410" r="12"/>
+      <circle cx="700" cy="470" r="10"/><circle cx="550" cy="500" r="11"/><circle cx="620" cy="540" r="9"/>
+    </g>
+    <ellipse cx="470" cy="390" rx="96" ry="70" fill="#fffdf7"/>
+    <circle cx="470" cy="390" r="38" fill="#f3a928"/>
+    <g fill="#f6f1df">
+      <circle cx="760" cy="390" r="44"/><circle cx="810" cy="450" r="40"/><circle cx="750" cy="480" r="42"/>
+    </g>
+    <g fill="none" stroke="#4d7e4e" stroke-width="14">
+      <circle cx="760" cy="390" r="30"/><circle cx="810" cy="450" r="26"/><circle cx="750" cy="480" r="28"/>
+    </g>
+    <path d="M620 620 q 70 24 180 0" stroke="#d7422f" stroke-width="34" stroke-linecap="round" fill="none"/>
+    <g fill="#e9cfa4">
+      <ellipse cx="280" cy="240" rx="28" ry="46" transform="rotate(-32 280 240)"/>
+      <ellipse cx="920" cy="700" rx="26" ry="42" transform="rotate(-32 920 700)"/>
+    </g>
+  `,
+          cats: () => `
+    <defs>
+      <linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1c2743"/>
+        <stop offset="0.55" stop-color="#4f516d"/>
+        <stop offset="1" stop-color="#e59662"/>
+      </linearGradient>
+    </defs>
+    <rect width="1200" height="900" fill="url(#cSky)"/>
+    <rect x="0" y="0" width="260" height="900" fill="#1a1b28"/>
+    <rect x="940" y="0" width="260" height="900" fill="#171822"/>
+    <rect x="260" y="0" width="680" height="900" fill="#2b3045" opacity="0.3"/>
+    <path d="M400 900 V 520 Q 400 400 520 400 H 680 Q 800 400 800 520 V 900 Z" fill="#131724"/>
+    <g fill="#ffd88c" opacity="0.8">
+      <rect x="380" y="480" width="60" height="16" rx="8"/>
+      <rect x="830" y="520" width="80" height="14" rx="7"/>
+    </g>
+    <path d="M1080 120 L 1080 280" stroke="#161824" stroke-width="8"/>
+    <circle cx="1080" cy="300" r="70" fill="#ffd88c" opacity="0.22"/>
+    <circle cx="1080" cy="300" r="22" fill="#ffe6ad"/>
+    <g fill="#11131c">
+      <ellipse cx="600" cy="700" rx="116" ry="140"/>
+      <circle cx="600" cy="545" r="76"/>
+      <path d="M536 490 L 548 410 L 608 478 Z"/>
+      <path d="M664 490 L 652 410 L 592 478 Z"/>
+      <path d="M790 760 C 905 732 932 646 894 614 C 864 646 822 664 760 678 Z"/>
+    </g>
+    <g fill="#f0b45d">
+      <ellipse cx="570" cy="540" rx="13" ry="20"/>
+      <ellipse cx="630" cy="540" rx="13" ry="20"/>
+    </g>
+    <g fill="#11131c">
+      <path d="M562 558 l 20 8 l -18 12 Z"/>
+      <path d="M638 558 l -20 8 l 18 12 Z"/>
+    </g>
+    <g fill="#0a0c14">
+      <ellipse cx="470" cy="760" rx="66" ry="90"/>
+      <circle cx="470" cy="658" r="45"/>
+      <path d="M432 628 L 442 580 L 478 620 Z"/>
+      <path d="M508 628 L 498 580 L 462 620 Z"/>
+    </g>
+    <g fill="#f0b45d">
+      <circle cx="455" cy="654" r="5"/><circle cx="485" cy="654" r="5"/>
+    </g>
+  `,
+        }
+
+        const ART_CACHE = new Map()
+
+        const art = (scene) => {
+          if (!ART_CACHE.has(scene)) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">${SCENES[scene]()}</svg>`
+            ART_CACHE.set(scene, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`)
+          }
+          return ART_CACHE.get(scene)
+        }
+
+        const $ = (id) => document.getElementById(id)
+        const photoNumbers = new Map(
+          PHOTOS.map((photo, index) => [photo.id, String(index + 1).padStart(2, '0')]),
+        )
+        const state = { category: 'all', view: 'grid', lightboxIndex: 0 }
+        let lastTrigger = null
+
+        function renderFilters() {
+          $('filters').innerHTML = ['all', ...CATEGORIES]
+            .map((category) => {
+              const label = category === 'all' ? 'All' : displayCategory(category)
+              return `<button class="filter-btn" type="button" data-cat="${category}" aria-pressed="${state.category === category}"><span>${label}</span><span class="filter-count">${String(countFor(category)).padStart(2, '0')}</span></button>`
+            })
+            .join('')
+        }
+
+        function syncFilters() {
+          document.querySelectorAll('#filters .filter-btn').forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.cat === state.category))
+          })
+        }
+
+        function syncView() {
+          document.querySelectorAll('#view-toggle [data-view]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(button.dataset.view === state.view))
+          })
+        }
+
+        function gridCard(photo) {
+          return `
+        <button class="photo" type="button" data-photo="${photo.id}" aria-label="Open ${photo.title}">
+          <span class="frame" style="--ratio: ${photo.ratio}">
+            <img src="${art(photo.scene)}" alt="${photo.alt}" loading="lazy">
+          </span>
+          <span class="card-meta">
+            <span class="card-no">${photoNumbers.get(photo.id)}</span>
+            <span class="card-title">${photo.title}</span>
+            <span class="card-no" aria-hidden="true"></span>
+            <span class="card-sub">${formatDate(photo.date)} / ${photo.categories.map(displayCategory).join(', ')}</span>
+          </span>
+        </button>`
+        }
+
+        function indexRow(photo) {
+          return `
+        <button class="index-row" type="button" data-photo="${photo.id}" aria-label="Open ${photo.title}">
+          <span class="row-no">${photoNumbers.get(photo.id)}</span>
+          <span class="row-thumb"><img src="${art(photo.scene)}" alt="${photo.alt}" loading="lazy"></span>
+          <span class="row-title">${photo.title}</span>
+          <span class="row-tags">${photo.categories.map(displayCategory).join(', ')}</span>
+          <span class="row-date">${formatDate(photo.date)}</span>
+        </button>`
+        }
+
+        function renderContent() {
+          const visible = photosInCategory(state.category)
+          $('count-number').textContent = String(visible.length)
+          $('count-label').textContent =
+            state.category === 'all'
+              ? 'photographs in the archive'
+              : `photographs in ${displayCategory(state.category).toLowerCase()}`
+          $('view-title').textContent =
+            state.category === 'all'
+              ? 'All photographs'
+              : `${displayCategory(state.category)} photographs`
+          $('result-count').textContent =
+            `${visible.length} ${visible.length === 1 ? 'item' : 'items'}`
+          if (visible.length === 0) {
+            $('view-root').innerHTML = '<p class="empty">No photographs in this category yet.</p>'
+            return
+          }
+          if (state.view === 'grid') {
+            $('view-root').innerHTML =
+              `<div class="photo-grid">${visible.map(gridCard).join('')}</div>`
+          } else {
+            $('view-root').innerHTML = `
+          <div class="index-list">
+            <div class="index-head">
+              <span>No.</span><span></span><span>Title</span><span>Categories</span><span style="text-align:right">Date</span>
+            </div>
+            ${visible.map(indexRow).join('')}
+          </div>`
+          }
+        }
+
+        function currentVisible() {
+          return photosInCategory(state.category)
+        }
+
+        function showLightboxPhoto() {
+          const visible = currentVisible()
+          const photo = visible[state.lightboxIndex]
+          if (!photo) return
+          const image = $('lightbox-image')
+          image.src = art(photo.scene)
+          image.alt = photo.alt
+          $('lightbox-title').textContent = photo.title
+          $('lightbox-date').textContent = formatDate(photo.date)
+          $('lightbox-counter').textContent =
+            `No. ${photoNumbers.get(photo.id)} / ${String(PHOTOS.length).padStart(2, '0')}`
+          $('lightbox-tags').innerHTML = photo.categories
+            .map((category) => `<span class="lb-tag">${displayCategory(category)}</span>`)
+            .join('')
+          $('lightbox-position').textContent = `${state.lightboxIndex + 1} / ${visible.length}`
+        }
+
+        function openLightbox(id, trigger) {
+          const visible = currentVisible()
+          const index = visible.findIndex((photo) => photo.id === id)
+          if (index === -1) return
+          state.lightboxIndex = index
+          lastTrigger = trigger
+          showLightboxPhoto()
+          $('lightbox').showModal()
+          $('lightbox-close').focus()
+        }
+
+        function stepLightbox(delta) {
+          const visible = currentVisible()
+          if (visible.length === 0) return
+          state.lightboxIndex = (state.lightboxIndex + delta + visible.length) % visible.length
+          showLightboxPhoto()
+        }
+
+        $('filters').addEventListener('click', (event) => {
+          const button = event.target.closest('[data-cat]')
+          if (!button) return
+          state.category = button.dataset.cat
+          syncFilters()
+          renderContent()
+        })
+
+        $('view-toggle').addEventListener('click', (event) => {
+          const button = event.target.closest('[data-view]')
+          if (!button) return
+          state.view = button.dataset.view
+          syncView()
+          renderContent()
+        })
+
+        document.addEventListener('click', (event) => {
+          const trigger = event.target.closest('[data-photo]')
+          if (!trigger) return
+          openLightbox(trigger.dataset.photo, trigger)
+        })
+
+        $('lightbox-close').addEventListener('click', () => $('lightbox').close())
+        $('lightbox-prev').addEventListener('click', () => stepLightbox(-1))
+        $('lightbox-next').addEventListener('click', () => stepLightbox(1))
+        $('lightbox').addEventListener('click', (event) => {
+          if (event.target === $('lightbox')) $('lightbox').close()
+        })
+        $('lightbox').addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowLeft') {
+            event.preventDefault()
+            stepLightbox(-1)
+          }
+          if (event.key === 'ArrowRight') {
+            event.preventDefault()
+            stepLightbox(1)
+          }
+        })
+        $('lightbox').addEventListener('close', () => {
+          if (lastTrigger && lastTrigger.isConnected) lastTrigger.focus()
+        })
+
+        renderFilters()
+        renderContent()
+      }
+    </script>
+  </body>
+</html>

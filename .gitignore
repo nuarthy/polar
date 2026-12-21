@@ -1,0 +1,13 @@
+node_modules/
+.repos/
+dist/
+.turbo/
+.alchemy/
+.wrangler/
+coverage/
+.env
+.env.*
+!.env.example
+.amp/portals/*
+.DS_Store
+styled-system/
