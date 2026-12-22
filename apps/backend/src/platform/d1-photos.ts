@@ -15,6 +15,7 @@ const PhotoRow = Schema.Struct({
   id: Schema.String,
   source_key: Schema.String,
   media_key: Schema.String,
+  source_removed: Schema.Int,
   width: Schema.Int,
   height: Schema.Int,
   taken_at: Schema.String,
@@ -37,7 +38,7 @@ const CategoryRow = Schema.Struct({
 type CategoryRow = typeof CategoryRow.Type
 
 const SELECT_PHOTO =
-  'SELECT id, source_key, media_key, width, height, taken_at, uploaded_at, categories, camera, focal_length_mm, iso, shutter_speed_seconds, aperture FROM photos'
+  'SELECT id, source_key, media_key, source_removed, width, height, taken_at, uploaded_at, categories, camera, focal_length_mm, iso, shutter_speed_seconds, aperture FROM photos'
 
 const failure = (cause: unknown): PhotoStoreError =>
   new PhotoStoreError({
@@ -53,6 +54,7 @@ const toRecord = (row: PhotoRow): PhotoRecord => ({
   id: row.id,
   sourceKey: row.source_key,
   mediaKey: row.media_key,
+  sourceRemoved: row.source_removed === 1,
   width: row.width,
   height: row.height,
   takenAt: row.taken_at,
@@ -137,11 +139,12 @@ export const d1PhotoStore = (db: D1DatabaseLike): PhotoStore['Service'] => {
       const statements: Array<D1StatementLike> = [
         db
           .prepare(
-            `INSERT INTO photos (id, source_key, media_key, width, height, taken_at, uploaded_at, categories, camera, focal_length_mm, iso, shutter_speed_seconds, aperture)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `INSERT INTO photos (id, source_key, media_key, source_removed, width, height, taken_at, uploaded_at, categories, camera, focal_length_mm, iso, shutter_speed_seconds, aperture)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(id) DO UPDATE SET
                  source_key = excluded.source_key,
                  media_key = excluded.media_key,
+                 source_removed = excluded.source_removed,
                  width = excluded.width,
                  height = excluded.height,
                  taken_at = excluded.taken_at,
@@ -157,6 +160,7 @@ export const d1PhotoStore = (db: D1DatabaseLike): PhotoStore['Service'] => {
             photo.id,
             photo.sourceKey,
             photo.mediaKey,
+            photo.sourceRemoved ? 1 : 0,
             photo.width,
             photo.height,
             photo.takenAt,

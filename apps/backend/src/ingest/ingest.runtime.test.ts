@@ -196,8 +196,32 @@ test.provider(
       ).pipe(Effect.provide(FetchHttpClient.layer))
       assert.include(JSON.stringify(yield* storedObject.json), '"contentType":"image/webp"')
 
+      const originalObject = yield* HttpClient.get(
+        new URL(`/object?key=${encodeURIComponent('albums/sample.png')}`, helperUrl).href,
+      ).pipe(Effect.provide(FetchHttpClient.layer))
+      assert.include(JSON.stringify(yield* originalObject.json), '"exists":false')
+
+      const cleanupUrl = new URL('/delete', helperUrl)
+      cleanupUrl.searchParams.set('key', 'albums/sample.png')
+      const cleanupResponse = yield* HttpClient.execute(HttpClientRequest.post(cleanupUrl)).pipe(
+        Effect.provide(FetchHttpClient.layer),
+      )
+      assert.strictEqual(cleanupResponse.status, 200)
+      yield* sleep(2000)
+
+      const afterCleanup = yield* Effect.gen(function* () {
+        const client = yield* RpcClient.make(Api)
+        return yield* client.photosList({})
+      }).pipe(Effect.provide(rpcClientLayer(apiUrl)))
+      assert.strictEqual(afterCleanup.photos.length, 1)
+
+      const stillServed = yield* HttpClient.get(new URL(photo.url, apiUrl).href).pipe(
+        Effect.provide(FetchHttpClient.layer),
+      )
+      assert.strictEqual(stillServed.status, 200)
+
       const deleteUrl = new URL('/delete', helperUrl)
-      deleteUrl.searchParams.set('key', 'albums/sample.png')
+      deleteUrl.searchParams.set('key', derivedKey)
       const deleteResponse = yield* HttpClient.execute(HttpClientRequest.post(deleteUrl)).pipe(
         Effect.provide(FetchHttpClient.layer),
       )

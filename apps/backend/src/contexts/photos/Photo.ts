@@ -10,6 +10,7 @@ export type PhotoRecord = Readonly<{
   id: string
   sourceKey: string
   mediaKey: string
+  sourceRemoved: boolean
   width: number
   height: number
   takenAt: string

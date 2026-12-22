@@ -1,0 +1,1 @@
+ALTER TABLE photos ADD COLUMN source_removed INTEGER NOT NULL DEFAULT 0;

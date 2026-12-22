@@ -100,12 +100,12 @@ with the interface language when you add one.
 
 ## State and backups
 
-Alchemy keeps stack state in a state-store Worker. Do not delete it. Photo
-originals and `webp/` derivatives live in the R2 bucket (`polar-photos-prod` or
-`PHOTO_BUCKET_NAME`), and the timeline index lives in D1. `alchemy.run.ts`
-retains both on the `prod` stage so a stack destroy does not remove photo data.
-Take a D1 export and keep R2 versioning or backups before running migrations or
-making bucket changes.
+Alchemy keeps stack state in a state-store Worker. Do not delete it. Generated
+`webp/` photos live in the R2 bucket (`polar-photos-prod` or
+`PHOTO_BUCKET_NAME`); ingested originals are removed, and the timeline index
+lives in D1. `alchemy.run.ts` retains both on the `prod` stage so a stack
+destroy does not remove photo data. Take a D1 export and keep R2 versioning or
+backups before running migrations or making bucket changes.
 
 ## Launch checklist
 
@@ -117,7 +117,7 @@ making bucket changes.
 - [ ] `VITE_SENTRY_DSN` and `VITE_SENTRY_RELEASE` are set, and source maps upload with `SENTRY_AUTH_TOKEN`.
 - [ ] `polar.nuarthy.my.id` is attached only to `prod`.
 - [ ] R2 bucket event notification feeds `PhotoEvents` and the Ingest Worker consumer is attached.
-- [ ] Uploading a test image produces a WebP entry on the timeline and a category.
+- [ ] Uploading a test image produces a WebP entry on the timeline and a category, and removes the original from R2.
 - [ ] The API and Ingest Workers have no `workers.dev` URL.
 - [ ] `_headers` matches the assets and third-party hosts you actually use.
 - [ ] The rate-limit namespace is unique and the limit matches the app's traffic.

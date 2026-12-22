@@ -9,6 +9,7 @@ const photo: PhotoRecord = {
   id: 'photo-1',
   sourceKey: 'trip/beach.jpg',
   mediaKey: 'webp/photo-1.webp',
+  sourceRemoved: true,
   width: 800,
   height: 600,
   takenAt: '2026-07-01T10:00:00.000Z',
