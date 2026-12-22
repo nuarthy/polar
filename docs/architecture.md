@@ -67,7 +67,8 @@ The R2 bucket holds originals and generated `webp/<photo-id>.webp`
 derivatives. D1 holds the queryable index:
 
 - `photos` — id, source key, media key, dimensions, taken/uploaded times,
-  categories JSON.
+  categories JSON, and EXIF details (camera, focal length, ISO, shutter speed,
+  aperture).
 - `photo_categories` — one row per photo/category for filters and counts.
 
 Migrations live in `apps/backend/migrations` and are applied by Alchemy on

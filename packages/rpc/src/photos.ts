@@ -2,6 +2,15 @@ import { Schema } from 'effect'
 import { Rpc, RpcGroup } from 'effect/rpc'
 import { ApiError } from './errors.ts'
 
+export const PhotoExif = Schema.Struct({
+  camera: Schema.NullOr(Schema.String),
+  focalLengthMm: Schema.NullOr(Schema.Finite),
+  iso: Schema.NullOr(Schema.Int),
+  shutterSpeedSeconds: Schema.NullOr(Schema.Finite),
+  aperture: Schema.NullOr(Schema.Finite),
+})
+export type PhotoExif = typeof PhotoExif.Type
+
 export const Photo = Schema.Struct({
   id: Schema.String,
   url: Schema.String,
@@ -10,6 +19,7 @@ export const Photo = Schema.Struct({
   takenAt: Schema.String,
   uploadedAt: Schema.String,
   categories: Schema.Array(Schema.String),
+  exif: PhotoExif,
 })
 export type Photo = typeof Photo.Type
 

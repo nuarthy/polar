@@ -1,3 +1,11 @@
+export type PhotoExif = Readonly<{
+  camera: string | null
+  focalLengthMm: number | null
+  iso: number | null
+  shutterSpeedSeconds: number | null
+  aperture: number | null
+}>
+
 export type PhotoRecord = Readonly<{
   id: string
   sourceKey: string
@@ -7,6 +15,7 @@ export type PhotoRecord = Readonly<{
   takenAt: string
   uploadedAt: string
   categories: ReadonlyArray<string>
+  exif: PhotoExif
 }>
 
 export type PhotoCursor = Readonly<{

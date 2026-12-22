@@ -1,6 +1,6 @@
 import { Clock, DateTime, Effect, Option, Schema } from 'effect'
 import { cleanCategories, FALLBACK_CATEGORIES } from './categories.ts'
-import { readExifTakenAt } from './exif.ts'
+import { readExif } from './exif.ts'
 import { ImageConverter } from './ImageConverter.ts'
 import { ImageClassifier } from './ImageClassifier.ts'
 import type { PhotoRecord } from './Photo.ts'
@@ -135,7 +135,8 @@ export const ingestPhotoEvent = Effect.fn('Photos.ingest')(function* (input: unk
     .pipe(Effect.orElseSucceed(() => FALLBACK_CATEGORIES))
 
   const uploadedAt = yield* eventTime(event.eventTime)
-  const takenAt = readExifTakenAt(source.bytes) ?? uploadedAt
+  const exif = readExif(source.bytes)
+  const takenAt = exif.takenAt ?? uploadedAt
   const photo: PhotoRecord = {
     id,
     sourceKey: key,
@@ -145,6 +146,13 @@ export const ingestPhotoEvent = Effect.fn('Photos.ingest')(function* (input: unk
     takenAt,
     uploadedAt,
     categories: cleanCategories(classified),
+    exif: {
+      camera: exif.camera,
+      focalLengthMm: exif.focalLengthMm,
+      iso: exif.iso,
+      shutterSpeedSeconds: exif.shutterSpeedSeconds,
+      aperture: exif.aperture,
+    },
   }
 
   yield* storage.put(mediaKey, converted.bytes, converted.contentType)

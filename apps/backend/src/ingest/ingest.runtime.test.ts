@@ -165,6 +165,13 @@ test.provider(
       assert.strictEqual(photo.takenAt, EVENT_TIME)
       assert.strictEqual(photo.uploadedAt, EVENT_TIME)
       assert.deepStrictEqual(photo.categories, ['other'])
+      assert.deepStrictEqual(photo.exif, {
+        camera: null,
+        focalLengthMm: null,
+        iso: null,
+        shutterSpeedSeconds: null,
+        aperture: null,
+      })
       assert.strictEqual(photo.url, `/api/media/${photo.id}`)
 
       const categories = yield* Effect.gen(function* () {

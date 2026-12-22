@@ -17,6 +17,13 @@ const photo: PhotoRecord = {
   takenAt: '2026-07-01T10:00:00.000Z',
   uploadedAt: '2026-07-02T09:00:00.000Z',
   categories: ['nature', 'travel'],
+  exif: {
+    camera: 'Fujifilm X-T5',
+    focalLengthMm: 35,
+    iso: 400,
+    shutterSpeedSeconds: 0.004,
+    aperture: 2.8,
+  },
 }
 
 const storeWith = (overrides: Partial<PhotoStore['Service']> = {}) =>
@@ -121,6 +128,13 @@ it.effect('photosList returns timeline entries with media paths and a next curso
       takenAt: photo.takenAt,
       uploadedAt: photo.uploadedAt,
       categories: ['nature', 'travel'],
+      exif: {
+        camera: 'Fujifilm X-T5',
+        focalLengthMm: 35,
+        iso: 400,
+        shutterSpeedSeconds: 0.004,
+        aperture: 2.8,
+      },
     })
     assert.strictEqual(page.nextCursor, `${photo.takenAt}|${photo.id}`)
   }).pipe(Effect.provide(protocolThrough(composition, RPC_PATH)))

@@ -1,7 +1,7 @@
 import { assert, it } from '@effect/vitest'
 import { Effect } from 'effect'
 import { DatabaseSync } from 'node:sqlite'
-import type { PhotoRecord } from '../contexts/photos/Photo.ts'
+import type { PhotoExif, PhotoRecord } from '../contexts/photos/Photo.ts'
 import { d1PhotoStore } from './d1-photos.ts'
 import type { D1DatabaseLike, D1StatementLike, SqlValue } from './bindings.ts'
 
@@ -14,7 +14,12 @@ CREATE TABLE photos (
   height INTEGER NOT NULL,
   taken_at TEXT NOT NULL,
   uploaded_at TEXT NOT NULL,
-  categories TEXT NOT NULL
+  categories TEXT NOT NULL,
+  camera TEXT,
+  focal_length_mm REAL,
+  iso INTEGER,
+  shutter_speed_seconds REAL,
+  aperture REAL
 );
 CREATE INDEX photos_timeline ON photos (taken_at DESC, id DESC);
 CREATE TABLE photo_categories (
@@ -65,7 +70,20 @@ const testDatabase = (): D1DatabaseLike => {
   }
 }
 
-const photo = (id: string, takenAt: string, categories: ReadonlyArray<string>): PhotoRecord => ({
+const NO_EXIF: PhotoExif = {
+  camera: null,
+  focalLengthMm: null,
+  iso: null,
+  shutterSpeedSeconds: null,
+  aperture: null,
+}
+
+const photo = (
+  id: string,
+  takenAt: string,
+  categories: ReadonlyArray<string>,
+  exif: PhotoExif = NO_EXIF,
+): PhotoRecord => ({
   id,
   sourceKey: `${id}.jpg`,
   mediaKey: `webp/${id}.webp`,
@@ -74,6 +92,7 @@ const photo = (id: string, takenAt: string, categories: ReadonlyArray<string>): 
   takenAt,
   uploadedAt: takenAt,
   categories,
+  exif,
 })
 
 it.effect('the D1 store orders the timeline newest first and pages with a cursor', () =>
@@ -121,6 +140,29 @@ it.effect('the D1 store filters by category and reports category counts', () =>
       { name: 'food', count: 1 },
       { name: 'travel', count: 1 },
     ])
+  }),
+)
+
+it.effect('the D1 store round-trips EXIF details and clears them on update', () =>
+  Effect.gen(function* () {
+    const store = d1PhotoStore(testDatabase())
+    const exif: PhotoExif = {
+      camera: 'Fujifilm X-T5',
+      focalLengthMm: 35,
+      iso: 400,
+      shutterSpeedSeconds: 0.004,
+      aperture: 2.8,
+    }
+    yield* store.upsert(photo('a', '2026-07-01T10:00:00.000Z', ['nature'], exif))
+
+    const found = yield* store.findById('a')
+    assert.deepStrictEqual(found?.exif, exif)
+    const listed = yield* store.list({ limit: 10 })
+    assert.deepStrictEqual(listed.items[0]?.exif, exif)
+
+    yield* store.upsert(photo('a', '2026-07-01T10:00:00.000Z', ['nature'], NO_EXIF))
+    const cleared = yield* store.findById('a')
+    assert.deepStrictEqual(cleared?.exif, NO_EXIF)
   }),
 )
 

@@ -25,6 +25,7 @@ const toWirePhoto = (photo: PhotoRecord): Photo => ({
   takenAt: photo.takenAt,
   uploadedAt: photo.uploadedAt,
   categories: [...photo.categories],
+  exif: { ...photo.exif },
 })
 
 const unavailable = Effect.fail(new ApiError({ message: 'Photos are unavailable. Try again.' }))

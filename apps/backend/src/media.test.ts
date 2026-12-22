@@ -14,6 +14,13 @@ const photo: PhotoRecord = {
   takenAt: '2026-07-01T10:00:00.000Z',
   uploadedAt: '2026-07-01T10:00:00.000Z',
   categories: ['nature'],
+  exif: {
+    camera: 'Fujifilm X-T5',
+    focalLengthMm: 35,
+    iso: 400,
+    shutterSpeedSeconds: 0.004,
+    aperture: 2.8,
+  },
 }
 
 const webpBytes = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0x57, 0x45, 0x42, 0x50])

@@ -317,7 +317,7 @@
         }
       }
       dialog.lightbox {
-        width: auto;
+        width: min(calc(100vw - 28 * var(--u)), calc(1120 * var(--u)));
         max-width: none;
         max-height: none;
         padding: 0;
@@ -330,33 +330,157 @@
         background: rgb(30 30 68 / 82%);
         backdrop-filter: blur(calc(7 * var(--u)));
       }
+      dialog.lightbox[open]::backdrop {
+        animation: lb-backdrop-in 220ms ease-out;
+      }
+      dialog.lightbox[open] .lb-shell {
+        animation: lb-shell-in 280ms ease-out;
+      }
       html:has(dialog[open]) {
         overflow: hidden;
       }
       .lb-shell {
         display: flex;
         flex-direction: column;
-        align-items: center;
-        gap: calc(12 * var(--u));
+        max-height: calc(100dvh - 24 * var(--u));
+        overflow: hidden;
+        border: var(--u) solid var(--line);
+        border-radius: calc(2 * var(--u));
+        background: var(--bg);
+        box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) rgb(17 17 44 / 42%);
       }
-      .lb-actions {
-        align-self: flex-end;
+      .lb-topbar {
+        flex: none;
         display: flex;
-        gap: calc(6 * var(--u));
+        align-items: center;
+        justify-content: space-between;
+        gap: calc(12 * var(--u));
+        padding: calc(8 * var(--u)) calc(14 * var(--u));
+        border-bottom: var(--u) solid var(--line);
+      }
+      .lb-count {
+        font-family: var(--sans);
+        font-size: 62%;
+        line-height: 110%;
+        letter-spacing: calc(2em / 25);
+        text-transform: uppercase;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .lb-control {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: calc(32 * var(--u));
+        height: calc(32 * var(--u));
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+        transition:
+          color 120ms ease,
+          opacity 120ms ease;
+      }
+      .lb-control:hover:not(:disabled) {
+        color: var(--muted);
+      }
+      .lb-control:disabled {
+        opacity: 30%;
+        cursor: default;
+      }
+      .lb-control:focus-visible {
+        outline: calc(2 * var(--u)) solid var(--ink);
+        outline-offset: calc(2 * var(--u));
+      }
+      .lb-body {
+        flex: none;
+        height: min(calc(100dvh - 140 * var(--u)), calc(506 * var(--u)));
+        min-height: 0;
+        overflow: hidden;
+      }
+      .lb-viewer {
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: calc(10 * var(--u));
+        padding: calc(12 * var(--u));
       }
       .lb-frame {
-        max-width: calc(100vw - 32 * var(--u));
-        padding: calc(12 * var(--u)) calc(12 * var(--u)) calc(38 * var(--u));
+        justify-self: center;
+        display: flex;
+        max-width: 100%;
+        padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(22 * var(--u));
         background: var(--white);
-        box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) rgb(17 17 44 / 42%);
+        box-shadow:
+          0 calc(2 * var(--u)) calc(4 * var(--u)) rgb(30 30 68 / 12%),
+          0 calc(14 * var(--u)) calc(30 * var(--u)) calc(-16 * var(--u)) rgb(30 30 68 / 34%);
       }
       .lb-frame img {
         display: block;
         width: auto;
         height: auto;
-        max-width: min(78vw, calc(760 * var(--u)));
-        max-height: 68vh;
+        max-width: 100%;
+        max-height: min(calc(100dvh - 196 * var(--u)), calc(450 * var(--u)));
         object-fit: contain;
+      }
+      .lb-icon {
+        display: block;
+        width: calc(18 * var(--u));
+        height: calc(18 * var(--u));
+        pointer-events: none;
+      }
+      .lb-details {
+        flex: none;
+        display: flex;
+        justify-content: center;
+        padding: calc(8 * var(--u)) calc(16 * var(--u)) calc(10 * var(--u));
+        border-top: var(--u) solid var(--line);
+      }
+      .lb-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: calc(8 * var(--u));
+        width: 100%;
+        max-width: 45%;
+        margin: 0;
+      }
+      .lb-meta-row {
+        display: grid;
+        gap: calc(2 * var(--u));
+        min-width: 0;
+      }
+      .lb-meta dt {
+        margin: 0;
+        font-family: var(--sans);
+        font-size: 46%;
+        line-height: 125%;
+        letter-spacing: calc(2em / 25);
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .lb-meta dd {
+        margin: 0;
+        font-family: var(--sans);
+        font-size: 62%;
+        line-height: 125%;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 73rem) {
+        .lb-meta {
+          max-width: 50%;
+          gap: calc(6 * var(--u));
+        }
+        .lb-meta dt {
+          font-size: 38%;
+        }
+        .lb-meta dd {
+          font-size: 52%;
+        }
       }
       @media (max-width: 56rem) {
         .app {
@@ -400,12 +524,56 @@
         .polaroid {
           padding: calc(5 * var(--u)) calc(5 * var(--u)) calc(18 * var(--u));
         }
+        dialog.lightbox {
+          width: calc(100vw - 16 * var(--u));
+        }
+        .lb-shell {
+          max-height: calc(100dvh - 16 * var(--u));
+        }
+        .lb-topbar {
+          padding: calc(6 * var(--u)) calc(10 * var(--u));
+        }
+        .lb-body {
+          display: block;
+          flex: 1 1 auto;
+          height: auto;
+          overflow-x: hidden;
+          overflow-y: auto;
+        }
+        .lb-viewer {
+          grid-template-columns: minmax(0, 1fr);
+          height: auto;
+          padding: calc(10 * var(--u)) calc(12 * var(--u));
+          touch-action: pan-y;
+        }
+        .lb-arrow {
+          display: none;
+        }
         .lb-frame {
-          padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(26 * var(--u));
+          width: max-content;
+          max-width: 100%;
+          padding: calc(7 * var(--u)) calc(7 * var(--u)) calc(20 * var(--u));
+          user-select: none;
         }
         .lb-frame img {
-          max-width: calc(100vw - 48 * var(--u));
-          max-height: 64vh;
+          max-width: 100%;
+          max-height: 46dvh;
+        }
+        .lb-details {
+          padding: calc(10 * var(--u)) calc(14 * var(--u)) calc(12 * var(--u));
+        }
+        .lb-meta {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          column-gap: calc(14 * var(--u));
+          row-gap: calc(10 * var(--u));
+          max-width: none;
+        }
+        .lb-meta dt {
+          font-size: 40%;
+        }
+        .lb-meta dd {
+          font-size: 56%;
         }
       }
       @keyframes line-draw-x {
@@ -424,11 +592,34 @@
           transform: scaleY(1);
         }
       }
+      @keyframes lb-backdrop-in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes lb-shell-in {
+        from {
+          opacity: 0;
+          transform: translateY(calc(14 * var(--u))) scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         .btn,
+        .lb-control,
         .polaroid,
         .year-tab {
           transition: none;
+        }
+        dialog.lightbox[open]::backdrop,
+        dialog.lightbox[open] .lb-shell {
+          animation: none;
         }
       }
     </style>
@@ -451,12 +642,116 @@
 
     <dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
       <div class="lb-shell">
-        <div class="lb-actions">
-          <button class="btn" id="lightbox-prev" type="button">Previous</button>
-          <button class="btn" id="lightbox-next" type="button">Next</button>
-          <button class="btn" id="lightbox-close" type="button">Close</button>
+        <header class="lb-topbar">
+          <span class="lb-count" id="lightbox-count" aria-live="polite"></span>
+          <button
+            class="lb-control lb-close"
+            id="lightbox-close"
+            type="button"
+            aria-label="Close photo viewer"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-x lb-icon"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </header>
+        <div class="lb-body">
+          <div class="lb-viewer">
+            <button
+              class="lb-control lb-arrow lb-prev"
+              id="lightbox-prev"
+              type="button"
+              aria-label="Previous photo"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-arrow-left lb-icon"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="m12 19-7-7 7-7" />
+                <path d="M19 12H5" />
+              </svg>
+            </button>
+            <div class="lb-frame">
+              <img id="lightbox-image" alt="" draggable="false" />
+            </div>
+            <button
+              class="lb-control lb-arrow lb-next"
+              id="lightbox-next"
+              type="button"
+              aria-label="Next photo"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-arrow-right lb-icon"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </button>
+          </div>
         </div>
-        <div class="lb-frame"><img id="lightbox-image" alt="" /></div>
+        <aside class="lb-details" aria-label="Photo details">
+          <dl class="lb-meta">
+            <div class="lb-meta-row">
+              <dt>Camera</dt>
+              <dd id="lightbox-camera"></dd>
+            </div>
+            <div class="lb-meta-row">
+              <dt>Focal length</dt>
+              <dd id="lightbox-focal-length"></dd>
+            </div>
+            <div class="lb-meta-row">
+              <dt>ISO</dt>
+              <dd id="lightbox-iso"></dd>
+            </div>
+            <div class="lb-meta-row">
+              <dt>Shutter speed</dt>
+              <dd id="lightbox-shutter-speed"></dd>
+            </div>
+            <div class="lb-meta-row">
+              <dt>Aperture</dt>
+              <dd id="lightbox-aperture"></dd>
+            </div>
+            <div class="lb-meta-row">
+              <dt>Taken</dt>
+              <dd id="lightbox-taken"></dd>
+            </div>
+          </dl>
+        </aside>
       </div>
     </dialog>
 
@@ -477,7 +772,6 @@
         const PHOTOS = [
           {
             id: 'harbour-morning',
-            title: 'Harbour morning',
             scene: 'harbour',
             date: '2026-12-14',
             categories: ['animals', 'nature'],
@@ -486,7 +780,6 @@
           },
           {
             id: 'warung-lunch',
-            title: 'Warung lunch',
             scene: 'warung',
             date: '2026-12-09',
             categories: ['food', 'travel'],
@@ -495,7 +788,6 @@
           },
           {
             id: 'tanah-lot',
-            title: 'Tanah Lot at dusk',
             scene: 'temple',
             date: '2026-11-28',
             categories: ['travel', 'architecture', 'nature'],
@@ -504,7 +796,6 @@
           },
           {
             id: 'jakarta-rain',
-            title: 'Jakarta after rain',
             scene: 'rain',
             date: '2026-11-19',
             categories: ['city', 'architecture'],
@@ -513,7 +804,6 @@
           },
           {
             id: 'sunday-morning',
-            title: 'Sunday morning',
             scene: 'sunday',
             date: '2026-11-08',
             categories: ['people', 'food'],
@@ -522,7 +812,6 @@
           },
           {
             id: 'kawah-ijen',
-            title: 'Kawah Ijen blue fire',
             scene: 'ijen',
             date: '2026-10-22',
             categories: ['nature', 'travel'],
@@ -531,7 +820,6 @@
           },
           {
             id: 'monas',
-            title: 'Monas, 9:40',
             scene: 'monas',
             date: '2026-10-11',
             categories: ['architecture', 'city'],
@@ -540,7 +828,6 @@
           },
           {
             id: 'ink-study',
-            title: 'Ink study #12',
             scene: 'sketch',
             date: '2026-09-30',
             categories: ['art'],
@@ -549,7 +836,6 @@
           },
           {
             id: 'bandung-hills',
-            title: 'Bandung hills',
             scene: 'hills',
             date: '2026-09-18',
             categories: ['nature'],
@@ -558,7 +844,6 @@
           },
           {
             id: 'batik-study',
-            title: 'Batik study',
             scene: 'batik',
             date: '2026-09-04',
             categories: ['art', 'other'],
@@ -567,7 +852,6 @@
           },
           {
             id: 'nasi-goreng',
-            title: 'Nasi goreng',
             scene: 'nasi',
             date: '2026-08-21',
             categories: ['food'],
@@ -576,7 +860,6 @@
           },
           {
             id: 'alley-cats',
-            title: 'Alley cats',
             scene: 'cats',
             date: '2026-08-09',
             categories: ['animals', 'city'],
@@ -1223,7 +1506,6 @@
         const EXTRA_PHOTOS = [
           {
             id: 'rooftop-ferns',
-            title: 'Rooftop ferns',
             scene: 'rooftop',
             date: '2025-06-04',
             categories: ['nature'],
@@ -1231,7 +1513,6 @@
           },
           {
             id: 'rain-window',
-            title: 'Rain on the window',
             scene: 'window',
             date: '2024-05-04',
             categories: ['nature', 'other'],
@@ -1239,7 +1520,6 @@
           },
           {
             id: 'tower-night',
-            title: 'Tower at night',
             scene: 'tower',
             art: TALL_ART,
             dims: [600, 1200],
@@ -1249,7 +1529,6 @@
           },
           {
             id: 'wide-coast',
-            title: 'Wide coast',
             scene: 'coast',
             art: WIDE_ART,
             dims: [1600, 700],
@@ -1259,7 +1538,6 @@
           },
           {
             id: 'gorge-fall',
-            title: 'Gorge fall',
             scene: 'gorge',
             art: TALL_GORGE_ART,
             dims: [600, 1200],
@@ -1269,7 +1547,6 @@
           },
           {
             id: 'lake-dusk',
-            title: 'Lake at dusk',
             scene: 'lake',
             art: WIDE_LAKE_ART,
             dims: [1600, 800],
@@ -1292,6 +1569,134 @@
           'bandung-hills': '2025-08-18',
           'batik-study': '2024-10-18',
         }
+        const PHOTO_EXIF = {
+          'harbour-morning': {
+            camera: 'Fujifilm X-T5',
+            focalLengthMm: 35,
+            iso: 400,
+            shutterSpeedSeconds: 1 / 250,
+            aperture: 2.8,
+          },
+          'warung-lunch': {
+            camera: 'Fujifilm X-T5',
+            focalLengthMm: 23,
+            iso: 200,
+            shutterSpeedSeconds: 1 / 125,
+            aperture: 2,
+          },
+          'tanah-lot': {
+            camera: 'Fujifilm X-T5',
+            focalLengthMm: 16,
+            iso: 160,
+            shutterSpeedSeconds: 1 / 500,
+            aperture: 8,
+          },
+          'jakarta-rain': {
+            camera: 'Fujifilm X-T5',
+            focalLengthMm: 35,
+            iso: 1600,
+            shutterSpeedSeconds: 1 / 60,
+            aperture: 1.4,
+          },
+          'sunday-morning': {
+            camera: 'Fujifilm X-T5',
+            focalLengthMm: 33,
+            iso: 320,
+            shutterSpeedSeconds: 1 / 250,
+            aperture: 2.8,
+          },
+          'kawah-ijen': {
+            camera: 'Fujifilm X-T5',
+            focalLengthMm: 18,
+            iso: 3200,
+            shutterSpeedSeconds: 8,
+            aperture: 2.8,
+          },
+          monas: {
+            camera: 'Fujifilm X-T5',
+            focalLengthMm: 50,
+            iso: 125,
+            shutterSpeedSeconds: 1 / 1000,
+            aperture: 5.6,
+          },
+          'ink-study': {
+            camera: 'Fujifilm X-T5',
+            focalLengthMm: 35,
+            iso: 200,
+            shutterSpeedSeconds: 1 / 125,
+            aperture: 4,
+          },
+          'bandung-hills': {
+            camera: 'Fujifilm X-E4',
+            focalLengthMm: 27,
+            iso: 160,
+            shutterSpeedSeconds: 1 / 400,
+            aperture: 5.6,
+          },
+          'batik-study': {
+            camera: 'Fujifilm X-E4',
+            focalLengthMm: 50,
+            iso: 400,
+            shutterSpeedSeconds: 1 / 125,
+            aperture: 4,
+          },
+          'nasi-goreng': {
+            camera: 'Fujifilm X-T5',
+            focalLengthMm: 35,
+            iso: 800,
+            shutterSpeedSeconds: 1 / 60,
+            aperture: 2.8,
+          },
+          'alley-cats': {
+            camera: 'Fujifilm X-T5',
+            focalLengthMm: 56,
+            iso: 1600,
+            shutterSpeedSeconds: 1 / 125,
+            aperture: 1.8,
+          },
+          'rooftop-ferns': {
+            camera: 'Fujifilm X-E4',
+            focalLengthMm: 23,
+            iso: 200,
+            shutterSpeedSeconds: 1 / 250,
+            aperture: 4,
+          },
+          'rain-window': {
+            camera: 'Ricoh GR IIIx',
+            focalLengthMm: 40,
+            iso: 800,
+            shutterSpeedSeconds: 1 / 60,
+            aperture: 2.8,
+          },
+          'tower-night': {
+            camera: 'Fujifilm X-T5',
+            focalLengthMm: 16,
+            iso: 3200,
+            shutterSpeedSeconds: 1 / 30,
+            aperture: 2.8,
+          },
+          'wide-coast': {
+            camera: 'Fujifilm X-T5',
+            focalLengthMm: 16,
+            iso: 160,
+            shutterSpeedSeconds: 1 / 500,
+            aperture: 8,
+          },
+          'gorge-fall': {
+            camera: 'Fujifilm X-T5',
+            focalLengthMm: 18,
+            iso: 160,
+            shutterSpeedSeconds: 1 / 8,
+            aperture: 11,
+          },
+          'lake-dusk': {
+            camera: 'Fujifilm X-T5',
+            focalLengthMm: 23,
+            iso: 320,
+            shutterSpeedSeconds: 1 / 250,
+            aperture: 5.6,
+          },
+        }
         const MONTHS = [
           'Jan',
           'Feb',
@@ -1307,7 +1712,11 @@
           'Dec',
         ]
         const ARCHIVE = [...PHOTOS, ...EXTRA_PHOTOS]
-          .map((photo) => ({ ...photo, date: TAKEN_DATES[photo.id] ?? photo.date }))
+          .map((photo) => ({
+            ...photo,
+            date: TAKEN_DATES[photo.id] ?? photo.date,
+            exif: PHOTO_EXIF[photo.id] ?? null,
+          }))
           .sort((a, b) => b.date.localeCompare(a.date))
         const YEARS = [...new Set(ARCHIVE.map((photo) => photo.date.slice(0, 4)))].sort((a, b) =>
           b.localeCompare(a),
@@ -1340,7 +1749,7 @@
         function polaroidCard(photo) {
           const [width, height] = dimsOf(photo)
           return `
-        <button class="polaroid" type="button" data-photo="${photo.id}" aria-label="${photo.title}" style="--ratio:calc(${width} / ${height})">
+        <button class="polaroid" type="button" data-photo="${photo.id}" aria-label="Open photo from ${formatDate(photo.date)}" style="--ratio:calc(${width} / ${height})">
           <span class="polaroid-photo">
             <img src="${photo.art ?? art(photo.scene)}" width="${width}" height="${height}" alt="${photo.alt}" loading="lazy">
           </span>
@@ -1501,6 +1910,21 @@
           )
         }
 
+        const rounded = (value) =>
+          typeof value === 'number' && Number.isFinite(value) ? Number(value.toFixed(1)) : null
+
+        const formatCamera = (value) => {
+          if (typeof value !== 'string') return '—'
+          const trimmed = value.trim()
+          return trimmed.length > 0 ? trimmed : '—'
+        }
+
+        const formatShutter = (seconds) => {
+          if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds <= 0) return '—'
+          if (seconds >= 1) return `${Number(seconds.toFixed(1))} s`
+          return `1/${Math.round(1 / seconds)} s`
+        }
+
         function showLightboxPhoto() {
           const visible = currentVisible()
           const photo = visible[state.lightboxIndex]
@@ -1511,6 +1935,29 @@
           image.height = height
           image.src = photo.art ?? art(photo.scene)
           image.alt = photo.alt
+          if (!reducedMotion()) {
+            image.animate(
+              [
+                { opacity: 0, transform: 'scale(0.97)' },
+                { opacity: 1, transform: 'scale(1)' },
+              ],
+              { duration: 240, easing: 'ease-out' },
+            )
+          }
+          $('lightbox-count').textContent = `${state.lightboxIndex + 1} / ${visible.length}`
+          const exif = photo.exif ?? {}
+          $('lightbox-camera').textContent = formatCamera(exif.camera)
+          const focalLength = rounded(exif.focalLengthMm)
+          $('lightbox-focal-length').textContent =
+            focalLength === null ? '—' : `${focalLength} mm`
+          $('lightbox-iso').textContent =
+            typeof exif.iso === 'number' && Number.isFinite(exif.iso) ? String(exif.iso) : '—'
+          $('lightbox-shutter-speed').textContent = formatShutter(exif.shutterSpeedSeconds)
+          const aperture = rounded(exif.aperture)
+          $('lightbox-aperture').textContent = aperture === null ? '—' : `f/${aperture}`
+          $('lightbox-taken').textContent = formatDate(photo.date)
+          $('lightbox-prev').disabled = visible.length < 2
+          $('lightbox-next').disabled = visible.length < 2
         }
 
         function openLightbox(id, trigger) {
@@ -1519,8 +1966,8 @@
           if (index === -1) return
           state.lightboxIndex = index
           lastTrigger = trigger
-          showLightboxPhoto()
           $('lightbox').showModal()
+          showLightboxPhoto()
           $('lightbox-close').focus()
         }
 
@@ -1530,6 +1977,109 @@
           state.lightboxIndex = (state.lightboxIndex + delta + visible.length) % visible.length
           showLightboxPhoto()
         }
+
+        const viewer = document.querySelector('.lb-viewer')
+        const frame = document.querySelector('.lb-frame')
+        const mobileLayout = () => matchMedia('(max-width: 56rem)').matches
+        let swipe = null
+
+        viewer.addEventListener('pointerdown', (event) => {
+          if (!mobileLayout() || currentVisible().length < 2 || swipe !== null) return
+          if (event.pointerType === 'mouse' && event.button !== 0) return
+          frame.getAnimations().forEach((animation) => animation.cancel())
+          frame.style.transform = ''
+          swipe = {
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            startedAt: event.timeStamp,
+            dx: 0,
+            horizontal: false,
+          }
+        })
+
+        viewer.addEventListener(
+          'pointermove',
+          (event) => {
+            if (!swipe || event.pointerId !== swipe.pointerId) return
+            const dx = event.clientX - swipe.startX
+            const dy = event.clientY - swipe.startY
+            if (!swipe.horizontal) {
+              if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
+              if (Math.abs(dy) >= Math.abs(dx)) {
+                swipe = null
+                return
+              }
+              swipe.horizontal = true
+              viewer.setPointerCapture(event.pointerId)
+            }
+            if (event.cancelable) event.preventDefault()
+            swipe.dx = dx
+            if (!reducedMotion()) frame.style.transform = `translateX(${dx}px)`
+          },
+          { passive: false },
+        )
+
+        const endSwipe = (event, cancelled = false) => {
+          if (!swipe || event.pointerId !== swipe.pointerId) return
+          const current = swipe
+          swipe = null
+          if (viewer.hasPointerCapture(event.pointerId)) {
+            viewer.releasePointerCapture(event.pointerId)
+          }
+          if (!current.horizontal) {
+            frame.style.transform = ''
+            return
+          }
+          const width = viewer.clientWidth
+          const distance = Math.abs(current.dx)
+          const elapsed = event.timeStamp - current.startedAt
+          const passed = distance > width * 0.22 || (elapsed < 260 && distance > 36)
+          frame.style.transform = ''
+          if (cancelled || !passed) {
+            if (!reducedMotion() && distance > 0) {
+              frame.animate(
+                [
+                  { transform: `translateX(${current.dx}px)` },
+                  { transform: 'translateX(0)' },
+                ],
+                { duration: 180, easing: 'ease-out' },
+              )
+            }
+            return
+          }
+          const direction = current.dx < 0 ? 1 : -1
+          if (reducedMotion()) {
+            stepLightbox(direction)
+            return
+          }
+          const slideOut = frame.animate(
+            [
+              { transform: `translateX(${current.dx}px)` },
+              { transform: `translateX(${direction > 0 ? -width : width}px)` },
+            ],
+            { duration: 150, easing: 'ease-in' },
+          )
+          slideOut.finished
+            .catch(() => undefined)
+            .then(() => {
+              if (!$('lightbox').open) return
+              stepLightbox(direction)
+              frame.animate(
+                [
+                  { transform: `translateX(${direction > 0 ? width : -width}px)` },
+                  { transform: 'translateX(0)' },
+                ],
+                { duration: 220, easing: 'ease-out' },
+              )
+            })
+        }
+
+        viewer.addEventListener('pointerup', (event) => endSwipe(event))
+        viewer.addEventListener('pointercancel', (event) => endSwipe(event, true))
+        viewer.addEventListener('pointerleave', () => {
+          if (swipe && !swipe.horizontal) swipe = null
+        })
 
         $('year-tabs').addEventListener('click', (event) => {
           const button = event.target.closest('[data-year]')
@@ -1549,6 +2099,7 @@
         $('lightbox-prev').addEventListener('click', () => stepLightbox(-1))
         $('lightbox-next').addEventListener('click', () => stepLightbox(1))
         $('lightbox-close').addEventListener('click', () => $('lightbox').close())
+
         $('lightbox').addEventListener('click', (event) => {
           if (event.target === $('lightbox')) $('lightbox').close()
         })
@@ -1563,6 +2114,9 @@
           }
         })
         $('lightbox').addEventListener('close', () => {
+          swipe = null
+          frame.getAnimations().forEach((animation) => animation.cancel())
+          frame.style.transform = ''
           if (lastTrigger && lastTrigger.isConnected) lastTrigger.focus()
         })
 

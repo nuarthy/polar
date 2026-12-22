@@ -20,6 +20,11 @@ const PhotoRow = Schema.Struct({
   taken_at: Schema.String,
   uploaded_at: Schema.String,
   categories: Schema.String,
+  camera: Schema.NullOr(Schema.String),
+  focal_length_mm: Schema.NullOr(Schema.Finite),
+  iso: Schema.NullOr(Schema.Int),
+  shutter_speed_seconds: Schema.NullOr(Schema.Finite),
+  aperture: Schema.NullOr(Schema.Finite),
 })
 
 type PhotoRow = typeof PhotoRow.Type
@@ -32,7 +37,7 @@ const CategoryRow = Schema.Struct({
 type CategoryRow = typeof CategoryRow.Type
 
 const SELECT_PHOTO =
-  'SELECT id, source_key, media_key, width, height, taken_at, uploaded_at, categories FROM photos'
+  'SELECT id, source_key, media_key, width, height, taken_at, uploaded_at, categories, camera, focal_length_mm, iso, shutter_speed_seconds, aperture FROM photos'
 
 const failure = (cause: unknown): PhotoStoreError =>
   new PhotoStoreError({
@@ -53,6 +58,13 @@ const toRecord = (row: PhotoRow): PhotoRecord => ({
   takenAt: row.taken_at,
   uploadedAt: row.uploaded_at,
   categories: parseCategories(row.categories),
+  exif: {
+    camera: row.camera,
+    focalLengthMm: row.focal_length_mm,
+    iso: row.iso,
+    shutterSpeedSeconds: row.shutter_speed_seconds,
+    aperture: row.aperture,
+  },
 })
 
 /** D1-backed photo index. The context only sees `PhotoStore`. */
@@ -125,8 +137,8 @@ export const d1PhotoStore = (db: D1DatabaseLike): PhotoStore['Service'] => {
       const statements: Array<D1StatementLike> = [
         db
           .prepare(
-            `INSERT INTO photos (id, source_key, media_key, width, height, taken_at, uploaded_at, categories)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            `INSERT INTO photos (id, source_key, media_key, width, height, taken_at, uploaded_at, categories, camera, focal_length_mm, iso, shutter_speed_seconds, aperture)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(id) DO UPDATE SET
                  source_key = excluded.source_key,
                  media_key = excluded.media_key,
@@ -134,7 +146,12 @@ export const d1PhotoStore = (db: D1DatabaseLike): PhotoStore['Service'] => {
                  height = excluded.height,
                  taken_at = excluded.taken_at,
                  uploaded_at = excluded.uploaded_at,
-                 categories = excluded.categories`,
+                 categories = excluded.categories,
+                 camera = excluded.camera,
+                 focal_length_mm = excluded.focal_length_mm,
+                 iso = excluded.iso,
+                 shutter_speed_seconds = excluded.shutter_speed_seconds,
+                 aperture = excluded.aperture`,
           )
           .bind(
             photo.id,
@@ -145,6 +162,11 @@ export const d1PhotoStore = (db: D1DatabaseLike): PhotoStore['Service'] => {
             photo.takenAt,
             photo.uploadedAt,
             JSON.stringify(photo.categories),
+            photo.exif.camera,
+            photo.exif.focalLengthMm,
+            photo.exif.iso,
+            photo.exif.shutterSpeedSeconds,
+            photo.exif.aperture,
           ),
         db.prepare('DELETE FROM photo_categories WHERE photo_id = ?').bind(photo.id),
         ...photo.categories.map((category) =>

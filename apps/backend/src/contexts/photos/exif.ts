@@ -1,3 +1,11 @@
+import type { PhotoExif } from './Photo.ts'
+
+export type ExifMetadata = Readonly<
+  PhotoExif & {
+    takenAt: string | null
+  }
+>
+
 const bytesEqualAscii = (bytes: Uint8Array, offset: number, end: number, text: string): boolean => {
   if (offset + text.length > end) return false
   for (let index = 0; index < text.length; index += 1) {
@@ -34,7 +42,7 @@ const asciiAt = (
   tiffStart: number,
   end: number,
 ): string | null => {
-  if (count < 1 || count > 64) return null
+  if (count < 1 || count > 128) return null
   const pointer = count <= 4 ? offset : tiffStart + readUint32(bytes, offset, order)
   if (pointer < tiffStart || pointer + count > end) return null
   let value = ''
@@ -105,7 +113,107 @@ const parseExifDate = (value: string): string | null => {
   return `${year}-${month}-${day}T${hour}:${minute}:${second}.000Z`
 }
 
-const readTiffDate = (bytes: Uint8Array, start: number, end: number): string | null => {
+const readAsciiTag = (
+  bytes: Uint8Array,
+  ifdOffset: number,
+  end: number,
+  order: ByteOrder,
+  tiffStart: number,
+  tag: number,
+): string | null => {
+  const found = findTag(bytes, ifdOffset, end, order, tag)
+  if (found === null || found.type !== 2) return null
+  return asciiAt(bytes, found.valueOffset, found.count, order, tiffStart, end)
+}
+
+const readDateTag = (
+  bytes: Uint8Array,
+  ifdOffset: number,
+  end: number,
+  order: ByteOrder,
+  tiffStart: number,
+  tag: number,
+): string | null => {
+  const value = readAsciiTag(bytes, ifdOffset, end, order, tiffStart, tag)
+  return value === null ? null : parseExifDate(value)
+}
+
+const readPositiveRationalTag = (
+  bytes: Uint8Array,
+  ifdOffset: number,
+  end: number,
+  order: ByteOrder,
+  tiffStart: number,
+  tag: number,
+): number | null => {
+  const found = findTag(bytes, ifdOffset, end, order, tag)
+  if (found === null || found.type !== 5 || found.count < 1) return null
+  const pointer = tiffStart + readUint32(bytes, found.valueOffset, order)
+  if (pointer < tiffStart || pointer + 8 > end) return null
+  const numerator = readUint32(bytes, pointer, order)
+  const denominator = readUint32(bytes, pointer + 4, order)
+  if (denominator === 0) return null
+  const value = numerator / denominator
+  return Number.isFinite(value) && value > 0 ? value : null
+}
+
+const readIsoTag = (
+  bytes: Uint8Array,
+  ifdOffset: number,
+  end: number,
+  order: ByteOrder,
+  tiffStart: number,
+  tag: number,
+): number | null => {
+  const found = findTag(bytes, ifdOffset, end, order, tag)
+  if (found === null || found.count < 1) return null
+  if (found.type === 3) {
+    const pointer =
+      found.count === 1
+        ? found.valueOffset
+        : tiffStart + readUint32(bytes, found.valueOffset, order)
+    if (pointer < tiffStart || pointer + 2 > end) return null
+    const value = readUint16(bytes, pointer, order)
+    return value > 0 ? value : null
+  }
+  if (found.type === 4) {
+    const pointer =
+      found.count === 1
+        ? found.valueOffset
+        : tiffStart + readUint32(bytes, found.valueOffset, order)
+    if (pointer < tiffStart || pointer + 4 > end) return null
+    const value = readUint32(bytes, pointer, order)
+    return value > 0 ? value : null
+  }
+  return null
+}
+
+const cleanText = (value: string | null): string | null => {
+  if (value === null) return null
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : null
+}
+
+const cameraName = (make: string | null, model: string | null): string | null => {
+  const cleanMake = cleanText(make)
+  const cleanModel = cleanText(model)
+  if (cleanMake === null) return cleanModel
+  if (cleanModel === null) return cleanMake
+  const brand = cleanMake.split(/\s+/)[0] ?? cleanMake
+  if (cleanModel.toLowerCase().includes(brand.toLowerCase())) return cleanModel
+  return `${cleanMake} ${cleanModel}`
+}
+
+const EMPTY_EXIF: ExifMetadata = {
+  takenAt: null,
+  camera: null,
+  focalLengthMm: null,
+  iso: null,
+  shutterSpeedSeconds: null,
+  aperture: null,
+}
+
+const readTiff = (bytes: Uint8Array, start: number, end: number): ExifMetadata | null => {
   if (start + 8 > end) return null
   const order: ByteOrder | null =
     bytes[start] === 0x49 && bytes[start + 1] === 0x49
@@ -118,48 +226,67 @@ const readTiffDate = (bytes: Uint8Array, start: number, end: number): string | n
   const ifd0 = start + readUint32(bytes, start + 4, order)
   if (ifd0 < start || ifd0 + 2 > end) return null
 
-  const readDateTag = (ifd: number, tag: number): string | null => {
-    const found = findTag(bytes, ifd, end, order, tag)
-    if (found === null || found.type !== 2) return null
-    const text = asciiAt(bytes, found.valueOffset, found.count, order, start, end)
-    return text === null ? null : parseExifDate(text)
-  }
+  const make = readAsciiTag(bytes, ifd0, end, order, start, 0x010f)
+  const model = readAsciiTag(bytes, ifd0, end, order, start, 0x0110)
+  const fallbackDate = readDateTag(bytes, ifd0, end, order, start, 0x0132)
+
+  let originalDate: string | null = null
+  let digitizedDate: string | null = null
+  let exposureTime: number | null = null
+  let fNumber: number | null = null
+  let iso: number | null = null
+  let focalLength: number | null = null
 
   const exifPointer = findTag(bytes, ifd0, end, order, 0x8769)
   if (exifPointer !== null && exifPointer.type === 4 && exifPointer.count === 1) {
     const exifIfd = start + readUint32(bytes, exifPointer.valueOffset, order)
-    const original = readDateTag(exifIfd, 0x9003) ?? readDateTag(exifIfd, 0x9004)
-    if (original !== null) return original
+    if (exifIfd >= start && exifIfd + 2 <= end) {
+      originalDate = readDateTag(bytes, exifIfd, end, order, start, 0x9003)
+      digitizedDate = readDateTag(bytes, exifIfd, end, order, start, 0x9004)
+      exposureTime = readPositiveRationalTag(bytes, exifIfd, end, order, start, 0x829a)
+      fNumber = readPositiveRationalTag(bytes, exifIfd, end, order, start, 0x829d)
+      iso = readIsoTag(bytes, exifIfd, end, order, start, 0x8827)
+      focalLength = readPositiveRationalTag(bytes, exifIfd, end, order, start, 0x920a)
+    }
   }
-  return readDateTag(ifd0, 0x0132)
+
+  return {
+    takenAt: originalDate ?? digitizedDate ?? fallbackDate,
+    camera: cameraName(make, model),
+    focalLengthMm: focalLength,
+    iso,
+    shutterSpeedSeconds: exposureTime,
+    aperture: fNumber,
+  }
 }
 
 /**
- * Reads a JPEG's EXIF capture date (`DateTimeOriginal`, then
- * `DateTimeDigitized`, then `DateTime`). Non-JPEG input and malformed EXIF
- * return null so callers can fall back to the upload time.
+ * Reads a JPEG's EXIF details: capture date (`DateTimeOriginal`, then
+ * `DateTimeDigitized`, then `DateTime`), camera make and model, focal length,
+ * ISO, shutter speed, and aperture. Non-JPEG input and malformed EXIF return
+ * null fields so callers can fall back to the upload time and hide details.
  */
-export const readExifTakenAt = (bytes: Uint8Array): string | null => {
-  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null
+export const readExif = (bytes: Uint8Array): ExifMetadata => {
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return EMPTY_EXIF
   let offset = 2
   while (offset + 4 <= bytes.length) {
-    if (bytes[offset] !== 0xff) return null
+    if (bytes[offset] !== 0xff) return EMPTY_EXIF
     let marker = bytes[offset + 1] ?? 0
     while (marker === 0xff && offset + 2 < bytes.length) {
       offset += 1
       marker = bytes[offset + 1] ?? 0
     }
-    if (marker === 0xd9 || marker === 0xda) return null
-    if (offset + 4 > bytes.length) return null
+    if (marker === 0xd9 || marker === 0xda) return EMPTY_EXIF
+    if (offset + 4 > bytes.length) return EMPTY_EXIF
     const length = readUint16(bytes, offset + 2, 'big')
-    if (length < 2) return null
+    if (length < 2) return EMPTY_EXIF
     const segmentStart = offset + 4
     const segmentEnd = offset + 2 + length
-    if (segmentEnd > bytes.length) return null
+    if (segmentEnd > bytes.length) return EMPTY_EXIF
     if (marker === 0xe1 && bytesEqualAscii(bytes, segmentStart, segmentEnd, 'Exif\0\0')) {
-      return readTiffDate(bytes, segmentStart + 6, segmentEnd)
+      return readTiff(bytes, segmentStart + 6, segmentEnd) ?? EMPTY_EXIF
     }
     offset = segmentEnd
   }
-  return null
+  return EMPTY_EXIF
 }

@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Polar — UI directions</title>
+    <style>
+      :root {
+        --bg: #f3f1ea;
+        --ink: #171e2b;
+        --muted: #646b76;
+        --line: #d9d4c8;
+        --card: #fffdf8;
+        --accent: #b9472b;
+        --sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+        --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: inherit;
+      }
+      .page {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 44px 28px 56px;
+      }
+      .topline {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 34px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--line);
+      }
+      .topline strong {
+        font-family: var(--serif);
+        font-size: 1.6rem;
+        font-weight: 700;
+        letter-spacing: -0.035em;
+      }
+      .topline span {
+        font-family: var(--mono);
+        font-size: 0.6rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      h1 {
+        max-width: 16ch;
+        margin: 0 0 14px;
+        font-family: var(--serif);
+        font-size: clamp(2.6rem, 5vw, 4.8rem);
+        font-weight: 500;
+        line-height: 0.95;
+        letter-spacing: -0.055em;
+      }
+      .lead {
+        max-width: 58ch;
+        margin: 0 0 32px;
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.6;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--card);
+        text-decoration: none;
+        transition:
+          transform 180ms ease,
+          box-shadow 180ms ease;
+      }
+      .thumb {
+        overflow: hidden;
+        background: #e3dfd5;
+        aspect-ratio: 16 / 10;
+      }
+      .thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+        display: block;
+        transition: transform 300ms ease;
+      }
+      .card-body {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 16px 18px 17px;
+      }
+      .card h2 {
+        margin: 0 0 5px;
+        font-family: var(--serif);
+        font-size: 1.3rem;
+        font-weight: 500;
+        letter-spacing: -0.025em;
+      }
+      .card p {
+        max-width: 46ch;
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.8rem;
+        line-height: 1.5;
+      }
+      .num {
+        flex: none;
+        font-family: var(--mono);
+        font-size: 0.6rem;
+        color: var(--accent);
+        padding-top: 5px;
+      }
+      .open {
+        flex: none;
+        align-self: center;
+        padding-bottom: 4px;
+        border-bottom: 1px solid var(--ink);
+        font-family: var(--mono);
+        font-size: 0.58rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .card:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      footer {
+        margin-top: 26px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.56rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      @media (hover: hover) {
+        .card:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 18px 34px -26px rgba(23, 30, 43, 0.4);
+        }
+        .card:hover .thumb img {
+          transform: scale(1.025);
+        }
+      }
+      @media (max-width: 760px) {
+        .page {
+          padding: 28px 18px 40px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .card-body {
+          flex-wrap: wrap;
+        }
+        .open {
+          align-self: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="topline">
+        <strong>Polar</strong>
+        <span>UI directions · sample photos · self-contained HTML</span>
+      </div>
+      <h1>A quiet photo archive, six ways.</h1>
+      <p class="lead">
+        The new Chronology direction is a minimal Polaroid gallery: a small Polar at top left, a
+        vertical dashed year timeline inline with the first photo row, month points on a vertical
+        line, and up to six photos per justified row. The five earlier directions are below it. Each
+        page is self-contained HTML with working controls, a lightbox, and responsive layouts.
+      </p>
+      <div class="grid">
+        <a class="card" href="06-timeline.html">
+          <span class="thumb"
+            ><img src="shots/06-timeline-desktop.jpg" alt="Chronology variation preview"
+          /></span>
+          <span class="card-body">
+            <span>
+              <span class="num">06 / Chronology</span>
+              <h2>Justified Polaroid wall, six across</h2>
+              <p>
+                A vertical dashed year timeline sits inline at the top right of the gallery, with a
+                faint oversized active-year watermark cropped into the bottom right. A vertical
+                month line groups Polaroid-framed previews in fluid justified rows that scale with
+                the viewport, while the trailing partial row stays compact. The layout uses a 140%
+                scale with relative units, and load and year changes animate the photos, labels,
+                watermark, and timeline lines.
+              </p>
+            </span>
+            <span class="open">Open HTML</span>
+          </span>
+        </a>
+        <a class="card" href="01-editorial.html">
+          <span class="thumb"
+            ><img src="shots/01-editorial-desktop.jpg" alt="Editorial variation preview"
+          /></span>
+          <span class="card-body">
+            <span>
+              <span class="num">01 / Editorial</span>
+              <h2>Paper, serif, and month by month</h2>
+              <p>
+                Warm off-white paper, an oversized serif headline, and an airy timeline grouped by
+                month. Feels like a printed photo essay.
+              </p>
+            </span>
+            <span class="open">Open HTML</span>
+          </span>
+        </a>
+        <a class="card" href="02-darkroom.html">
+          <span class="thumb"
+            ><img src="shots/02-darkroom-desktop.jpg" alt="Darkroom variation preview"
+          /></span>
+          <span class="card-body">
+            <span>
+              <span class="num">02 / Darkroom</span>
+              <h2>Cinematic cover and dark mosaic</h2>
+              <p>
+                A moody full-bleed cover image, low-lit masonry grid, amber highlights, and compact
+                mono metadata. Photos lead the room.
+              </p>
+            </span>
+            <span class="open">Open HTML</span>
+          </span>
+        </a>
+        <a class="card" href="03-archive.html">
+          <span class="thumb"
+            ><img src="shots/03-archive-desktop.jpg" alt="Archive variation preview"
+          /></span>
+          <span class="card-body">
+            <span>
+              <span class="num">03 / Archive</span>
+              <h2>Swiss index with a grid or list view</h2>
+              <p>
+                Oversized type, sharp rules, vivid orange accents, and a sticky sidebar. Toggle
+                between a photo grid and a numbered index table.
+              </p>
+            </span>
+            <span class="open">Open HTML</span>
+          </span>
+        </a>
+        <a class="card" href="04-journal.html">
+          <span class="thumb"
+            ><img src="shots/04-journal-desktop.jpg" alt="Journal variation preview"
+          /></span>
+          <span class="card-body">
+            <span>
+              <span class="num">04 / Journal</span>
+              <h2>Soft scrapbook of small days</h2>
+              <p>
+                Peach paper, a handwritten journal note, taped polaroid cards, and pastel tag
+                stickers. Warm, personal, and a little playful.
+              </p>
+            </span>
+            <span class="open">Open HTML</span>
+          </span>
+        </a>
+        <a class="card" href="05-bento.html">
+          <span class="thumb"
+            ><img src="shots/05-bento-desktop.jpg" alt="Bento variation preview"
+          /></span>
+          <span class="card-body">
+            <span>
+              <span class="num">05 / Bento</span>
+              <h2>Modern library with search and bento tiles</h2>
+              <p>
+                A clean app shell with a filter sidebar, category counts, instant title search, and
+                mixed-size bento photo cards.
+              </p>
+            </span>
+            <span class="open">Open HTML</span>
+          </span>
+        </a>
+      </div>
+      <footer>
+        <span>Polar · Nuarthy's gallery</span>
+        <span>Six variations · sample data · open any page to try filters and lightbox</span>
+      </footer>
+    </div>
+  </body>
+</html>

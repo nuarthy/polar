@@ -3,9 +3,98 @@ import { Effect, Ref } from 'effect'
 import { ImageClassificationError, ImageClassifier } from './ImageClassifier.ts'
 import { ImageConversionError, ImageConverter } from './ImageConverter.ts'
 import { ingestPhotoEvent, mediaKeyForId, photoIdFromKey } from './ingest.ts'
-import type { PhotoRecord } from './Photo.ts'
+import type { PhotoExif, PhotoRecord } from './Photo.ts'
 import { PhotoStorage, type StoredPhotoObject } from './PhotoStorage.ts'
 import { PhotoStore } from './PhotoStore.ts'
+
+const NO_EXIF: PhotoExif = {
+  camera: null,
+  focalLengthMm: null,
+  iso: null,
+  shutterSpeedSeconds: null,
+  aperture: null,
+}
+
+const exifJpeg = (): Uint8Array => {
+  const ascii = (text: string): Array<number> =>
+    Array.from(text, (character) => character.charCodeAt(0))
+  const u16 = (value: number): Array<number> => [value & 0xff, (value >> 8) & 0xff]
+  const u32 = (value: number): Array<number> => [
+    value & 0xff,
+    (value >> 8) & 0xff,
+    (value >> 16) & 0xff,
+    (value >> 24) & 0xff,
+  ]
+  type Spec = Readonly<{ tag: number; type: number; count: number; bytes: ReadonlyArray<number> }>
+  const text = (tag: number, value: string): Spec => ({
+    tag,
+    type: 2,
+    count: value.length + 1,
+    bytes: [...ascii(value), 0],
+  })
+  const rational = (tag: number, numerator: number, denominator: number): Spec => ({
+    tag,
+    type: 5,
+    count: 1,
+    bytes: [...u32(numerator), ...u32(denominator)],
+  })
+  const ifd0Size = 2 + 3 * 12 + 4
+  const ifd0: Array<Spec> = [
+    text(0x010f, 'FUJIFILM'),
+    text(0x0110, 'X-T5'),
+    { tag: 0x8769, type: 4, count: 1, bytes: u32(8 + ifd0Size) },
+  ]
+  const exif: Array<Spec> = [
+    rational(0x829a, 1, 250),
+    rational(0x829d, 28, 10),
+    { tag: 0x8827, type: 3, count: 1, bytes: u16(400) },
+    text(0x9003, '2026:07:04 15:20:30'),
+    rational(0x920a, 35, 1),
+  ]
+  ifd0.sort((a, b) => a.tag - b.tag)
+  exif.sort((a, b) => a.tag - b.tag)
+
+  const exifSize = 2 + exif.length * 12 + 4
+  let cursor = 8 + ifd0Size + exifSize
+  const data: Array<number> = []
+  const serialize = (specs: ReadonlyArray<Spec>): Array<number> => {
+    const out = [...u16(specs.length)]
+    for (const spec of specs) {
+      out.push(...u16(spec.tag), ...u16(spec.type), ...u32(spec.count))
+      if (spec.bytes.length <= 4) {
+        out.push(...spec.bytes)
+        for (let pad = spec.bytes.length; pad < 4; pad += 1) out.push(0)
+      } else {
+        out.push(...u32(cursor))
+        data.push(...spec.bytes)
+        cursor += spec.bytes.length
+      }
+    }
+    out.push(...u32(0))
+    return out
+  }
+  const tiff = [
+    ...ascii('II'),
+    ...u16(42),
+    ...u32(8),
+    ...serialize(ifd0),
+    ...serialize(exif),
+    ...data,
+  ]
+  const payload = [...ascii('Exif\0\0'), ...tiff]
+  const length = payload.length + 2
+  return new Uint8Array([
+    0xff,
+    0xd8,
+    0xff,
+    0xe1,
+    (length >> 8) & 0xff,
+    length & 0xff,
+    ...payload,
+    0xff,
+    0xd9,
+  ])
+}
 
 const SOURCE_KEY = 'trips/2026/beach.jpg'
 const PHOTO_ID = photoIdFromKey(SOURCE_KEY)
@@ -153,6 +242,7 @@ it.effect('a new R2 upload becomes a WebP derivative and a timeline record', () 
       takenAt: EVENT_TIME,
       uploadedAt: EVENT_TIME,
       categories: ['nature', 'travel'],
+      exif: NO_EXIF,
     })
 
     const objects = yield* harness.objects()
@@ -162,6 +252,44 @@ it.effect('a new R2 upload becomes a WebP derivative and a timeline record', () 
     assert.strictEqual(new TextDecoder().decode(derived?.bytes), 'webp-bytes')
     assert.strictEqual(harness.storedType.get(mediaKeyForId(PHOTO_ID)), 'image/webp')
     assert.strictEqual((yield* harness.photos()).size, 1)
+  }),
+)
+
+it.effect('a JPEG upload keeps its capture date and EXIF exposure details', () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness({
+      objects: [
+        [
+          SOURCE_KEY,
+          {
+            bytes: exifJpeg(),
+            contentType: 'image/jpeg',
+            etag: '"source"',
+            size: 10,
+          },
+        ],
+      ],
+    })
+
+    const outcome = yield* provide(
+      harness,
+      ingestPhotoEvent({
+        action: 'PutObject',
+        object: { key: SOURCE_KEY, size: 10, eTag: 'source' },
+        eventTime: EVENT_TIME,
+      }),
+    )
+
+    assert.strictEqual(outcome.kind, 'upserted')
+    if (outcome.kind !== 'upserted') return
+    assert.strictEqual(outcome.photo.takenAt, '2026-07-04T15:20:30.000Z')
+    assert.deepStrictEqual(outcome.photo.exif, {
+      camera: 'FUJIFILM X-T5',
+      focalLengthMm: 35,
+      iso: 400,
+      shutterSpeedSeconds: 0.004,
+      aperture: 2.8,
+    })
   }),
 )
 

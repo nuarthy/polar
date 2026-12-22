@@ -36,8 +36,9 @@ API Worker ◄── Website Worker service binding ◄── Browser
   `webp/<photo-id>.webp` and served by the API; the photo id is URL-safe
   base64 of the source key, so overwriting a key updates the same photo.
 - Deletes remove both the derivative and the index record.
-- JPEG EXIF capture dates (when present) set the timeline date; otherwise the
-  R2 event time is used.
+- JPEG EXIF capture dates and exposure details (camera, focal length, ISO,
+  shutter speed, aperture) are indexed with each photo; when no capture date is
+  present, the R2 event time is used.
 - Images are sorted newest first with cursor pagination. `categoriesList`
   returns counts, and `photosList` can filter by category.
 - The Website Worker keeps the per-IP rate limit for RPC calls but forwards
