@@ -1,7 +1,7 @@
 import { Effect, Layer } from 'effect'
 import { BrowserHost } from 'effect/ui/html'
-import { Main, styles } from './app/main.ts'
-import { ApiRpc } from './platform/rpc.ts'
+import { Main } from './app/main.ts'
+import { styles } from './app/styles.ts'
 import { crashReporter, slowReporter, startSentry, tracerLayer } from './platform/sentry.ts'
 import './styles.css'
 
@@ -23,7 +23,7 @@ const App = Layer.suspend(() =>
   BrowserHost.mount(Main, {}, root, {
     fallback: (_failure, h) =>
       h.main
-        .class(styles.page)
+        .class(styles.app)
         .children(
           h.h1.children('Something went wrong.'),
           h.p.children('Reload the page to retry.'),
@@ -31,7 +31,4 @@ const App = Layer.suspend(() =>
   }),
 )
 
-Layer.mergeAll(App, ApiRpc.layer, tracerLayer, crashReporter, slowReporter).pipe(
-  Layer.launch,
-  Effect.runFork,
-)
+Layer.mergeAll(App, tracerLayer, crashReporter, slowReporter).pipe(Layer.launch, Effect.runFork)

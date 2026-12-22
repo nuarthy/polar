@@ -10,7 +10,7 @@ import { d1PhotoStore } from './platform/d1-photos.ts'
 import { r2PhotoStorage } from './platform/r2-photo-storage.ts'
 
 export type Env = Readonly<{
-  /** R2 bucket that holds originals and derived WebP photos. */
+  /** R2 bucket that holds WebP photos. */
   PHOTOS: R2BucketLike
   /** D1 database that holds the timeline index and categories. */
   DB: D1DatabaseLike

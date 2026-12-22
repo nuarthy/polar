@@ -15,6 +15,7 @@ CREATE TABLE photos (
   taken_at TEXT NOT NULL,
   uploaded_at TEXT NOT NULL,
   categories TEXT NOT NULL,
+  source_removed INTEGER NOT NULL DEFAULT 0,
   camera TEXT,
   focal_length_mm REAL,
   iso INTEGER,
@@ -87,6 +88,7 @@ const photo = (
   id,
   sourceKey: `${id}.jpg`,
   mediaKey: `webp/${id}.webp`,
+  sourceRemoved: false,
   width: 1200,
   height: 800,
   takenAt,
@@ -163,6 +165,21 @@ it.effect('the D1 store round-trips EXIF details and clears them on update', () 
     yield* store.upsert(photo('a', '2026-07-01T10:00:00.000Z', ['nature'], NO_EXIF))
     const cleared = yield* store.findById('a')
     assert.deepStrictEqual(cleared?.exif, NO_EXIF)
+  }),
+)
+
+it.effect('the D1 store records whether the original was removed after ingest', () =>
+  Effect.gen(function* () {
+    const store = d1PhotoStore(testDatabase())
+    const record = photo('a', '2026-07-01T10:00:00.000Z', ['nature'])
+    yield* store.upsert({ ...record, sourceRemoved: true })
+
+    const removed = yield* store.findById('a')
+    assert.isTrue(removed?.sourceRemoved)
+
+    yield* store.upsert({ ...record, sourceRemoved: false })
+    const restored = yield* store.findById('a')
+    assert.isFalse(restored?.sourceRemoved)
   }),
 )
 

@@ -237,6 +237,7 @@ it.effect('a new R2 upload becomes a WebP derivative and a timeline record', () 
       id: PHOTO_ID,
       sourceKey: SOURCE_KEY,
       mediaKey: mediaKeyForId(PHOTO_ID),
+      sourceRemoved: true,
       width: 800,
       height: 600,
       takenAt: EVENT_TIME,
@@ -251,6 +252,8 @@ it.effect('a new R2 upload becomes a WebP derivative and a timeline record', () 
     assert.strictEqual(derived?.contentType, 'image/webp')
     assert.strictEqual(new TextDecoder().decode(derived?.bytes), 'webp-bytes')
     assert.strictEqual(harness.storedType.get(mediaKeyForId(PHOTO_ID)), 'image/webp')
+    assert.isUndefined(objects.get(SOURCE_KEY))
+    assert.strictEqual(objects.size, 1)
     assert.strictEqual((yield* harness.photos()).size, 1)
   }),
 )
@@ -359,7 +362,46 @@ it.effect('a multipart upload creates the same photo record', () =>
   }),
 )
 
-it.effect('DeleteObject removes the indexed photo and its WebP derivative', () =>
+it.effect('the cleanup DeleteObject event for an original keeps the WebP photo', () =>
+  Effect.gen(function* () {
+    const harness = yield* makeHarness({
+      objects: [
+        [
+          SOURCE_KEY,
+          {
+            bytes: bytes('jpeg-bytes'),
+            contentType: 'image/jpeg',
+            etag: '"source"',
+            size: 10,
+          },
+        ],
+      ],
+    })
+    const uploaded = yield* provide(
+      harness,
+      ingestPhotoEvent({
+        action: 'PutObject',
+        object: { key: SOURCE_KEY },
+        eventTime: EVENT_TIME,
+      }),
+    )
+    assert.strictEqual(uploaded.kind, 'upserted')
+
+    const outcome = yield* provide(
+      harness,
+      ingestPhotoEvent({
+        action: 'DeleteObject',
+        object: { key: SOURCE_KEY },
+      }),
+    )
+
+    assert.strictEqual(outcome.kind, 'ignored')
+    assert.strictEqual((yield* harness.photos()).size, 1)
+    assert.isDefined((yield* harness.objects()).get(mediaKeyForId(PHOTO_ID)))
+  }),
+)
+
+it.effect('DeleteObject on the WebP removes the indexed photo', () =>
   Effect.gen(function* () {
     const harness = yield* makeHarness({
       objects: [
@@ -383,14 +425,72 @@ it.effect('DeleteObject removes the indexed photo and its WebP derivative', () =
       }),
     )
 
+    const mediaKey = mediaKeyForId(PHOTO_ID)
+    yield* harness.storage.delete(mediaKey)
+
     const outcome = yield* provide(
       harness,
       ingestPhotoEvent({
         action: 'DeleteObject',
-        object: { key: SOURCE_KEY },
+        object: { key: mediaKey },
       }),
     )
     const again = yield* provide(
+      harness,
+      ingestPhotoEvent({
+        action: 'DeleteObject',
+        object: { key: mediaKey },
+      }),
+    )
+
+    assert.deepStrictEqual(outcome, { kind: 'deleted', photoId: PHOTO_ID })
+    assert.strictEqual(again.kind, 'ignored')
+    assert.strictEqual((yield* harness.photos()).size, 0)
+    assert.strictEqual((yield* harness.objects()).size, 0)
+  }),
+)
+
+it.effect('DeleteObject on a legacy original removes its derivative and index record', () =>
+  Effect.gen(function* () {
+    const mediaKey = mediaKeyForId(PHOTO_ID)
+    const harness = yield* makeHarness({
+      objects: [
+        [
+          SOURCE_KEY,
+          {
+            bytes: bytes('jpeg-bytes'),
+            contentType: 'image/jpeg',
+            etag: '"source"',
+            size: 10,
+          },
+        ],
+        [
+          mediaKey,
+          {
+            bytes: bytes('webp-bytes'),
+            contentType: 'image/webp',
+            etag: '"media"',
+            size: 10,
+          },
+        ],
+      ],
+    })
+    yield* harness.store.upsert({
+      id: PHOTO_ID,
+      sourceKey: SOURCE_KEY,
+      mediaKey,
+      sourceRemoved: false,
+      width: 800,
+      height: 600,
+      takenAt: EVENT_TIME,
+      uploadedAt: EVENT_TIME,
+      categories: ['nature', 'travel'],
+      exif: NO_EXIF,
+    })
+
+    yield* harness.storage.delete(SOURCE_KEY)
+
+    const outcome = yield* provide(
       harness,
       ingestPhotoEvent({
         action: 'DeleteObject',
@@ -399,9 +499,8 @@ it.effect('DeleteObject removes the indexed photo and its WebP derivative', () =
     )
 
     assert.deepStrictEqual(outcome, { kind: 'deleted', photoId: PHOTO_ID })
-    assert.strictEqual(again.kind, 'ignored')
     assert.strictEqual((yield* harness.photos()).size, 0)
-    assert.isUndefined((yield* harness.objects()).get(mediaKeyForId(PHOTO_ID)))
+    assert.strictEqual((yield* harness.objects()).size, 0)
   }),
 )
 

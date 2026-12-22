@@ -92,7 +92,7 @@ export default Alchemy.Stack(
       ],
     })
 
-    // Photos are the source of truth. The prod bucket is kept when the stack is
+    // Photos live in R2 and D1. The prod bucket is kept when the stack is
     // destroyed; other stages can be thrown away.
     const Photos =
       !dev && Option.isSome(configuredBucket)
@@ -107,7 +107,8 @@ export default Alchemy.Stack(
     }).pipe(Alchemy.RemovalPolicy.retain(stage === 'prod'))
 
     // R2 object notifications feed this queue; the Ingest Worker converts each
-    // uploaded image to WebP, classifies it, and updates the index.
+    // uploaded image to WebP, removes the original, classifies it, and updates
+    // the index.
     const PhotoEvents = yield* Cloudflare.Queues.Queue('PhotoEvents')
 
     const IngestWorker = yield* Cloudflare.Worker('Ingest', {

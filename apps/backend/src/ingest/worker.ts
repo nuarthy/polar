@@ -17,7 +17,7 @@ import { r2PhotoStorage } from '../platform/r2-photo-storage.ts'
 import { workersAiClassifier } from '../platform/workers-ai-classifier.ts'
 
 export type Env = Readonly<{
-  /** R2 bucket that holds originals and derived WebP photos. */
+  /** R2 bucket that receives uploads and holds WebP photos. */
   PHOTOS: R2BucketLike
   /** D1 database that holds the timeline index and categories. */
   DB: D1DatabaseLike

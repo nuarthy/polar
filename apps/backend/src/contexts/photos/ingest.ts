@@ -8,6 +8,8 @@ import { PhotoStorage } from './PhotoStorage.ts'
 import { PhotoStore } from './PhotoStore.ts'
 
 const DERIVED_PREFIX = 'webp/'
+const DERIVED_SUFFIX = '.webp'
+const PHOTO_ID = /^[A-Za-z0-9_-]+$/
 
 const CREATE_ACTIONS = new Set(['PutObject', 'CopyObject', 'CompleteMultipartUpload'])
 const DELETE_ACTIONS = new Set(['DeleteObject', 'LifecycleDeletion'])
@@ -47,9 +49,15 @@ export const photoIdFromKey = (key: string): string => {
   return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
 }
 
-export const mediaKeyForId = (id: string): string => `${DERIVED_PREFIX}${id}.webp`
+export const mediaKeyForId = (id: string): string => `${DERIVED_PREFIX}${id}${DERIVED_SUFFIX}`
 
 export const isDerivedKey = (key: string): boolean => key.startsWith(DERIVED_PREFIX)
+
+const photoIdFromMediaKey = (key: string): string | null => {
+  if (!isDerivedKey(key) || !key.endsWith(DERIVED_SUFFIX)) return null
+  const id = key.slice(DERIVED_PREFIX.length, -DERIVED_SUFFIX.length)
+  return PHOTO_ID.test(id) ? id : null
+}
 
 const extensionOf = (key: string): string => {
   const name = key.slice(key.lastIndexOf('/') + 1)
@@ -70,11 +78,10 @@ const eventTime = Effect.fnUntraced(function* (value: string | undefined) {
 
 /**
  * Handles one R2 bucket notification. Create and copy events turn the
- * uploaded image into a WebP derivative under `webp/`, record its metadata,
- * and classify it. Delete events remove the derivative and the record.
- *
- * Writes under `webp/` are our own outputs, so their events are ignored. That
- * also means a derived WebP never triggers another conversion.
+ * uploaded image into a WebP photo under `webp/`, record its metadata, and
+ * classify it, then remove the original upload. Delete events remove the
+ * WebP and the record. The DeleteObject event from removing an original
+ * during ingest is ignored so it cannot delete the new WebP.
  */
 export const ingestPhotoEvent = Effect.fn('Photos.ingest')(function* (input: unknown) {
   const decoded = Schema.decodeUnknownOption(PhotoEvent)(input)
@@ -83,8 +90,8 @@ export const ingestPhotoEvent = Effect.fn('Photos.ingest')(function* (input: unk
   }
   const event = decoded.value
   const key = event.object.key
-  if (key.length === 0 || isDerivedKey(key)) {
-    return { kind: 'ignored', reason: 'not a source photo key' } as const
+  if (key.length === 0) {
+    return { kind: 'ignored', reason: 'empty object key' } as const
   }
 
   const isDelete = DELETE_ACTIONS.has(event.action)
@@ -95,19 +102,44 @@ export const ingestPhotoEvent = Effect.fn('Photos.ingest')(function* (input: unk
 
   const store = yield* PhotoStore
   const storage = yield* PhotoStorage
-  const id = photoIdFromKey(key)
-  const mediaKey = mediaKeyForId(id)
 
   if (isDelete) {
+    if (isDerivedKey(key)) {
+      const derivedId = photoIdFromMediaKey(key)
+      if (derivedId === null) {
+        return { kind: 'ignored', reason: 'not a photo media key' } as const
+      }
+      const existing = yield* store.findById(derivedId)
+      if (existing === null) {
+        return { kind: 'ignored', reason: 'photo is not indexed' } as const
+      }
+      if (existing.mediaKey !== key) {
+        return { kind: 'ignored', reason: 'media key does not match the photo' } as const
+      }
+      yield* storage.delete(existing.sourceKey)
+      yield* store.remove(derivedId)
+      return { kind: 'deleted', photoId: derivedId } as const
+    }
+
+    const id = photoIdFromKey(key)
     const existing = yield* store.findById(id)
     if (existing === null) {
       return { kind: 'ignored', reason: 'photo is not indexed' } as const
     }
-    yield* storage.delete(mediaKey)
+    if (existing.sourceRemoved) {
+      return { kind: 'ignored', reason: 'original was removed after ingest' } as const
+    }
+    yield* storage.delete(existing.mediaKey)
     yield* store.remove(id)
     return { kind: 'deleted', photoId: id } as const
   }
 
+  if (isDerivedKey(key)) {
+    return { kind: 'ignored', reason: 'not a source photo key' } as const
+  }
+
+  const id = photoIdFromKey(key)
+  const mediaKey = mediaKeyForId(id)
   const source = yield* storage.get(key)
   if (source === null) {
     return { kind: 'ignored', reason: 'source object is missing' } as const
@@ -141,6 +173,7 @@ export const ingestPhotoEvent = Effect.fn('Photos.ingest')(function* (input: unk
     id,
     sourceKey: key,
     mediaKey,
+    sourceRemoved: true,
     width: converted.width,
     height: converted.height,
     takenAt,
@@ -157,5 +190,6 @@ export const ingestPhotoEvent = Effect.fn('Photos.ingest')(function* (input: unk
 
   yield* storage.put(mediaKey, converted.bytes, converted.contentType)
   yield* store.upsert(photo)
+  yield* storage.delete(key)
   return { kind: 'upserted', photo } as const
 })
